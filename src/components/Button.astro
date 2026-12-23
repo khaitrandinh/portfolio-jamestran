@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { href, variant = 'primary' } = Astro.props;
-const isAbsolute = /^(https?:|mailto:|tel:)/.test(href);
+const isAbsolute = /^(https?:|mailto:|tel:|#)/.test(href);
 const resolved = isAbsolute ? href : url(href);
 const isHttp = /^https?:/.test(href);
 ---

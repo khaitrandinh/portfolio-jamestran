@@ -25,7 +25,7 @@
 
 1. Link nội bộ bỏ qua `base` (`/james-tran`) nên 404 trên Pages. Mọi link phải đi qua helper `url()`.
 2. Contrast chữ xám trên nền tối dưới AA.
-3. Người bật reduced-motion vẫn thấy caret nhấp nháy.
+3. Caret đứng yên (đặc) khi bật reduced-motion.
 4. Màn hình 360px bị tràn ngang.
 5. Thiếu `alt`, `lang`, hoặc focus ring cho phím Tab.
 
@@ -43,7 +43,7 @@
 - [ ] **Step 1: Viết `scripts/check-dist.mjs`** — chạy sau build, assert: `dist/index.html` tồn tại, chứa `lang="vi"`, chứa `<title>`, không có link nội bộ `href="/` thiếu tiền tố `/james-tran`. Exit 1 nếu sai, in lỗi cụ thể.
 - [ ] **Step 2: Chạy `node scripts/check-dist.mjs`** — Expected: FAIL ("dist/index.html not found").
 - [ ] **Step 3: Scaffold** — `npm create astro@latest . -- --template minimal --no-install --no-git --yes`, rồi `npm i`, `npm i tailwindcss @tailwindcss/vite @fontsource/inter @fontsource/space-grotesk @fontsource/jetbrains-mono`. Thêm plugin Tailwind vào `astro.config.mjs` cùng `site`/`base` ở Global Constraints. Thêm script `"check": "astro build && node scripts/check-dist.mjs"`.
-- [ ] **Step 4: Viết `tokens.css`, `global.css`** (import font, `@import "tailwindcss"`, `@theme` map token, focus ring accent 2px, reduced-motion chỉ tắt transition, không tắt caret), `url.ts`, `Base.astro`, và `index.astro` tối thiểu có `<h1>James Tran</h1>`.
+- [ ] **Step 4: Viết `tokens.css`, `global.css`** (import font, `@import "tailwindcss"`, `@theme` map token, focus ring accent 2px, reduced-motion toàn cục chỉ tắt transition; caret tự tắt animation trong `Hero.astro`, đứng yên khi reduced-motion), `url.ts`, `Base.astro`, và `index.astro` tối thiểu có `<h1>James Tran</h1>`.
 - [ ] **Step 5: Chạy `npm run check`** — Expected: PASS.
 - [ ] **Step 6: Commit** — `git init -b main`, `git add -A`, `git commit -m "feat: scaffold astro site with design tokens"`.
 
@@ -75,7 +75,7 @@
 
 - [ ] **Step 1: Mở rộng `check-dist.mjs`** — assert `index.html` chứa `id="projects"`, `id="about"`, `id="experience"`, `id="contact"`, đúng 3 thẻ `data-project`, và `<a href="mailto:`.
 - [ ] **Step 2: Chạy `npm run check`** — Expected: FAIL.
-- [ ] **Step 3: Implement** — Hero có caret nhấp nháy (CSS animation, giữ nguyên khi reduced-motion), Nav sticky với anchor, grid dự án 1 cột (mobile) và 3 cột (từ 1024px), chống tràn ngang ở 360px.
+- [ ] **Step 3: Implement** — Hero có caret nhấp nháy (CSS animation; caret đứng yên khi reduced-motion), Nav sticky với anchor, grid dự án 1 cột (mobile) và 3 cột (từ 1024px), chống tràn ngang ở 360px.
 - [ ] **Step 4: Chạy `npm run check`** — Expected: PASS. Chạy `npm run dev`, mở ở 360px và 1280px, xác nhận không tràn ngang và Tab thấy focus ring.
 - [ ] **Step 5: Commit** — `git commit -m "feat: build home page sections"`.
 
@@ -89,4 +89,4 @@
 - [ ] **Step 3: Commit** — `git commit -m "ci: deploy to github pages"`.
 - [ ] **Step 4: Tạo repo và push** — `gh repo create khaitrandinh/james-tran --public --source=. --remote=origin --push`. (Hành động công khai: đã được người dùng duyệt.)
 - [ ] **Step 5: Bật Pages** — `gh api -X POST repos/khaitrandinh/james-tran/pages -f build_type=workflow`. Nếu trả 409 (đã bật) thì bỏ qua.
-- [ ] **Step 6: Xác nhận deploy** — `gh run watch` đến khi xanh, rồi `curl -sI https://khaitrandinh.github.io/james-tran/` — Expected: `HTTP/2 200`.
+- [ ] **Step 6: Xác nhận deploy** — lần deploy đầu phải kích hoạt thủ công bằng `gh workflow run deploy.yml` (hoặc rerun run bị lỗi), vì run do push chạy trước khi Pages tồn tại. Sau đó `gh run watch` đến khi xanh, rồi `curl -sI https://khaitrandinh.github.io/james-tran/` — Expected: `HTTP/2 200`.

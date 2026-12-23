@@ -10,7 +10,7 @@ import { site } from '../data/site';
     <h1>{site.name}<span class="caret" aria-hidden="true"></span></h1>
     <p class="tagline">{site.tagline}</p>
     <div class="actions">
-      <a class="cta" href="#projects">Xem dự án</a>
+      <Button href="#projects">Xem dự án</Button>
       <Button href={`mailto:${site.email}`} variant="ghost">Gửi email</Button>
     </div>
   </Container>
@@ -26,7 +26,7 @@ import { site } from '../data/site';
   }
   h1 {
     margin: 0 0 24px;
-    font-size: var(--text-48);
+    font-size: clamp(var(--text-48), 8vw + 1rem, var(--text-64));
     font-weight: 700;
     overflow-wrap: anywhere;
   }
@@ -49,26 +49,11 @@ import { site } from '../data/site';
   @keyframes blink {
     50% { opacity: 0; }
   }
-  /* Same look as Button primary, but a plain in-page anchor (no url()). */
-  .cta {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 8px 20px;
-    border: 1px solid var(--color-accent);
-    border-radius: var(--radius-sm);
-    background: var(--color-accent);
-    color: var(--color-bg);
-    font-family: var(--font-mono);
-    font-size: var(--text-14);
-    font-weight: 500;
-    text-decoration: none;
-    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  /* Caret stays solid (no blink) under reduced motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .caret { animation: none; }
   }
-  .cta:hover { background: transparent; color: var(--color-accent); }
   @media (min-width: 640px) {
     .hero { padding-block: 96px; }
-    h1 { font-size: var(--text-64); }
   }
 </style>

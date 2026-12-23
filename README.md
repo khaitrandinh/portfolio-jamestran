@@ -22,7 +22,7 @@ Astro 7, Tailwind CSS 4, Fontsource (Inter, Space Grotesk, JetBrains Mono).
 - `src/components/`, `src/layouts/` – UI
 - `src/data/`, `src/lib/` – nội dung và helper
 - `src/styles/` – CSS toàn cục
-- `public/` – file tĩnh (favicon, CNAME)
+- `public/` – file tĩnh (favicon; thêm `CNAME` khi gắn domain riêng)
 - `scripts/check-dist.mjs` – kiểm tra output build
 - `.github/workflows/deploy.yml` – CI deploy
 
@@ -39,5 +39,5 @@ Dùng `example.com` làm ví dụ, thay bằng domain thật.
    `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
 2. Thêm bản ghi CNAME `www` trỏ về `khaitrandinh.github.io`.
 3. Tạo `public/CNAME` chứa đúng một dòng: `example.com`.
-4. Trong `astro.config.mjs`, đặt `site: 'https://example.com'` và `base: '/'`.
+4. Trong `astro.config.mjs`, đặt `site: 'https://example.com'` và `base: '/'`. `scripts/check-dist.mjs` mặc định kiểm tra base `/james-tran`; đặt biến môi trường `BASE_PATH=/` (ví dụ `BASE_PATH=/ npm run check`, và trong bước `npm run check` của workflow) để kiểm tra đúng base mới.
 5. Trên GitHub: Settings -> Pages -> Custom domain, nhập domain, bật Enforce HTTPS.

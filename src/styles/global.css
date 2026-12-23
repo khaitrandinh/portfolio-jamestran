@@ -22,6 +22,7 @@
   --radius-sm: 4px;
   --radius-md: 8px;
 
+  --breakpoint-*: initial;
   --breakpoint-sm: 640px;
   --breakpoint-lg: 1024px;
   --breakpoint-xl: 1280px;
@@ -35,7 +36,7 @@ html {
   background: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-body);
-  font-size: var(--text-16);
+  font-size: 100%;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -70,21 +71,8 @@ a {
   color: var(--color-bg);
 }
 
-.container {
-  width: 100%;
-  max-width: var(--container-max);
-  margin-inline: auto;
-  padding-inline: calc(var(--space) * 5);
-}
-
-@media (min-width: 1024px) {
-  .container {
-    padding-inline: calc(var(--space) * 8);
-  }
-}
-
-/* Reduced motion: disable transitions and smooth scroll only. Animations
-   (e.g. the hero caret blink) are intentionally left alone. */
+/* Reduced motion: disable transitions and smooth scroll only. Component-level
+   rules handle animations (the hero caret goes solid). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

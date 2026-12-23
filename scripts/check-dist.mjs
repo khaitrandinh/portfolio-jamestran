@@ -1,7 +1,8 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const BASE = '/james-tran';
+// Set BASE_PATH=/ when serving from a custom domain (base '/').
+const BASE = (process.env.BASE_PATH || '/james-tran').replace(/\/+$/, '');
 const errors = [];
 const index = 'dist/index.html';
 
@@ -62,6 +63,32 @@ if (existsSync(astroDir)) {
       }
     }
   }
+}
+
+// Caret must stay solid under reduced motion (animation: none), while the base rule blinks.
+{
+  const chunks = [];
+  if (existsSync(astroDir)) {
+    for (const f of readdirSync(astroDir).filter((n) => n.endsWith('.css'))) chunks.push(readFileSync(join(astroDir, f), 'utf8'));
+  }
+  for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) chunks.push(m[1]);
+  const css = chunks.join('\n');
+  const norm = css.replace(/\s+/g, '');
+  if (!/\.caret[^{}]*\{[^{}]*animation:[^;}]*blink/.test(norm)) errors.push('built CSS: base .caret rule lacks blink animation');
+  let ok = false;
+  const re = /@media[^{]*prefers-reduced-motion[^{]*\{/g;
+  let m;
+  while ((m = re.exec(css))) {
+    let depth = 1, i = re.lastIndex;
+    while (i < css.length && depth > 0) {
+      if (css[i] === '{') depth++;
+      else if (css[i] === '}') depth--;
+      i++;
+    }
+    const block = css.slice(re.lastIndex, i).replace(/\s+/g, '');
+    if (/\.caret[^{}]*\{[^{}]*animation:none/.test(block)) ok = true;
+  }
+  if (!ok) errors.push('built CSS: no prefers-reduced-motion block sets animation:none for .caret');
 }
 
 // Sticky nav must not cover anchor targets.

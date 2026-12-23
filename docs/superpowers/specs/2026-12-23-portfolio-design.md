@@ -20,7 +20,7 @@ Trông như template chung chung; chữ khó đọc (contrast dưới WCAG AA); 
 - Nội dung chưa có: để placeholder rõ ràng ("Tên dự án 1", "email@example.com").
 
 ## Design system
-- Màu: nền `#0b0d10`, chữ xám sáng, accent xanh lá neon `#39ff88`, neutral 10 bậc.
+- Màu: nền `#0b0d10`, chữ xám sáng, accent xanh lá neon `#39ff88`, neutral 5 bậc (đúng số bậc đang dùng).
 - Font: Space Grotesk (heading), JetBrains Mono (nhãn, code), Inter (nội dung).
 - Chữ thang 1.25 (12, 14, 16, 20, 24, 32, 48, 64), heading dùng `clamp()`.
 - Khoảng cách lưới 4px. Bo góc 4px và 8px. Viền mảnh, không bóng đổ.
