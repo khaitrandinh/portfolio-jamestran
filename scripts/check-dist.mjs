@@ -40,7 +40,15 @@ for (const id of ['projects', 'about', 'experience', 'contact']) {
 }
 const projectCount = (html.match(/data-project/g) || []).length;
 if (projectCount !== 3) errors.push(`dist/index.html: expected 3 data-project, found ${projectCount}`);
-if (!html.includes('<a href="mailto:') && !/<a[^>]*href="mailto:/.test(html)) errors.push('dist/index.html: missing mailto link');
+// Email must NOT appear in built HTML (anti-scraping); it is assembled by JS from data-u/data-d.
+if (!html.includes('data-email')) errors.push('dist/index.html: missing data-email contact button');
+for (const file of walk('dist')) {
+  if (!file.endsWith('.html')) continue;
+  const raw = readFileSync(file, 'utf8');
+  const src = raw.replace(/<script[\s\S]*?<\/script>/g, '');
+  if (/mailto:/i.test(src)) errors.push(`${file}: contains plain mailto: link (email must be obfuscated)`);
+  if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(src.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, ''))) errors.push(`${file}: contains a plain email address`);
+}
 if (html.includes(`href="${BASE}/#`)) errors.push(`dist/index.html: hash link wrongly prefixed with ${BASE}`);
 
 // Reduced-motion must only disable transitions, never animations (hero caret blink).

@@ -5,12 +5,16 @@ import Hero from '../components/Hero.astro';
 import Container from '../components/Container.astro';
 import Section from '../components/Section.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import Button from '../components/Button.astro';
+import EmailLink from '../components/EmailLink.astro';
+import Tag from '../components/Tag.astro';
 import Footer from '../components/Footer.astro';
-import { site, projects, experience } from '../data/site';
+import { about, skills, projects, experience } from '../data/site';
 ---
 
-<Base title="James Tran">
+<Base
+  title="James Tran · Backend Engineer"
+  description="Backend engineer building payment, trading, and AI-powered systems in Go and Node.js. Ho Chi Minh City, Vietnam."
+>
   <Nav />
   <main>
     <Hero />
@@ -21,21 +25,40 @@ import { site, projects, experience } from '../data/site';
         </div>
       </Section>
       <Section id="about" title="giới thiệu">
-        <p class="about">Đoạn giới thiệu bản thân sẽ được viết ở đây. Đây là nội dung giữ chỗ.</p>
+        <p class="about">{about.summary}</p>
+        <dl class="skills">
+          {skills.map((g) => (
+            <div class="group">
+              <dt>{g.label}</dt>
+              <dd>
+                <ul class="tags">{g.items.map((i) => <li><Tag>{i}</Tag></li>)}</ul>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div class="meta">
+          <p><strong>Education</strong> · {about.education.school} ({about.education.major})</p>
+          {about.certifications.map((c) => <p><strong>Certification</strong> · {c}</p>)}
+        </div>
       </Section>
       <Section id="experience" title="kinh nghiệm">
         <ul class="timeline">
           {experience.map((e) => (
             <li>
               <span class="period">{e.period}</span>
-              <span class="what"><strong>{e.role}</strong> · {e.place}</span>
+              <div class="what">
+                <p class="job"><strong>{e.role}</strong> · {e.place}</p>
+                <ul class="points">
+                  {e.highlights.map((h) => <li>{h}</li>)}
+                </ul>
+              </div>
             </li>
           ))}
         </ul>
       </Section>
       <Section id="contact" title="liên hệ">
-        <p class="about">Muốn trao đổi? Gửi email cho mình.</p>
-        <Button href={`mailto:${site.email}`}>{site.email}</Button>
+        <p class="about">Muốn trao đổi về backend, thanh toán hoặc hệ thống AI? Gửi email cho mình.</p>
+        <EmailLink>Gửi email</EmailLink>
       </Section>
     </Container>
   </main>
@@ -49,7 +72,16 @@ import { site, projects, experience } from '../data/site';
   }
   .about { max-width: 640px; margin: 0 0 24px; color: var(--color-muted); }
   .timeline { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+  .skills { display: grid; gap: 16px; margin: 0 0 32px; }
+  .group { display: grid; gap: 8px; }
+  dt { font-family: var(--font-mono); font-size: var(--text-14); color: var(--color-accent); }
+  dd { margin: 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .meta p { margin: 0 0 8px; color: var(--color-muted); }
+  .meta strong { color: var(--color-fg); }
   .timeline li { display: grid; gap: 4px; }
+  .job { margin: 0 0 8px; }
+  .points { margin: 0; padding-left: 20px; color: var(--color-muted); display: grid; gap: 8px; }
   .period { font-family: var(--font-mono); font-size: var(--text-14); color: var(--color-accent); }
   @media (min-width: 640px) {
     .timeline li { grid-template-columns: 200px 1fr; gap: 24px; }

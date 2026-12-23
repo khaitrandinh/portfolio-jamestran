@@ -7,10 +7,12 @@ import { site } from '../data/site';
 <footer class="footer">
   <Container>
     <div class="row">
-      <span>© {new Date().getFullYear()} {site.name}</span>
-      <ul>
-        {site.links.map((l) => <li><Link href={l.href} external>{l.label}</Link></li>)}
-      </ul>
+      <span>© {new Date().getFullYear()} {site.name} · {site.location}</span>
+      {site.links.length > 0 && (
+        <ul>
+          {site.links.map((l) => <li><Link href={l.href} external>{l.label}</Link></li>)}
+        </ul>
+      )}
     </div>
   </Container>
 </footer>
