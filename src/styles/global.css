@@ -77,13 +77,12 @@ a {
   }
 }
 
-/* Reduced motion: disable transitions/animations only; caret untouched. */
+/* Reduced motion: disable transitions and smooth scroll only. Animations
+   (e.g. the hero caret blink) are intentionally left alone. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

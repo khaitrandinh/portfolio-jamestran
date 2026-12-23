@@ -32,6 +32,28 @@ for (const file of walk('dist')) {
   }
 }
 
+// Reduced-motion must only disable transitions, never animations (hero caret blink).
+const astroDir = 'dist/_astro';
+if (existsSync(astroDir)) {
+  for (const f of readdirSync(astroDir).filter((n) => n.endsWith('.css'))) {
+    const css = readFileSync(join(astroDir, f), 'utf8');
+    const re = /@media[^{]*prefers-reduced-motion[^{]*\{/g;
+    let m;
+    while ((m = re.exec(css))) {
+      let depth = 1, i = re.lastIndex;
+      while (i < css.length && depth > 0) {
+        if (css[i] === '{') depth++;
+        else if (css[i] === '}') depth--;
+        i++;
+      }
+      const block = css.slice(re.lastIndex, i);
+      for (const prop of ['animation-duration', 'animation-iteration-count']) {
+        if (block.includes(prop)) errors.push(`${astroDir}/${f}: prefers-reduced-motion block contains ${prop}`);
+      }
+    }
+  }
+}
+
 if (errors.length) {
   console.error('FAIL:\n' + errors.map((e) => ' - ' + e).join('\n'));
   process.exit(1);
