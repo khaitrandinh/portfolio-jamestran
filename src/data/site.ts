@@ -30,7 +30,10 @@ export const site = {
   tagline:
     'Backend engineer with 2.5+ years building payment, trading, and AI-powered systems. Currently shipping payout, risk, and analytics features at HD Fintech.',
   location: 'Ho Chi Minh City, Vietnam',
-  links: [] as { label: string; href: string }[],
+  links: [
+    { label: 'GitHub', href: 'https://github.com/khaitrandinh' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/tran-dinh-khai' },
+  ],
 };
 
 export const about = {
