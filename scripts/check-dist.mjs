@@ -54,6 +54,17 @@ if (existsSync(astroDir)) {
   }
 }
 
+// Styleguide page must exist with its three sections.
+const sg = 'dist/styleguide/index.html';
+if (!existsSync(sg)) {
+  errors.push(`${sg} not found`);
+} else {
+  const sgHtml = readFileSync(sg, 'utf8');
+  for (const id of ['colors', 'type', 'components']) {
+    if (!sgHtml.includes(`id="${id}"`)) errors.push(`${sg}: missing id="${id}"`);
+  }
+}
+
 if (errors.length) {
   console.error('FAIL:\n' + errors.map((e) => ' - ' + e).join('\n'));
   process.exit(1);

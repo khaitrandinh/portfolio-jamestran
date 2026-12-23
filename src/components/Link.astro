@@ -1,0 +1,36 @@
+---
+import { url } from '../lib/url';
+
+interface Props {
+  href: string;
+  external?: boolean;
+}
+
+const { href, external = false } = Astro.props;
+const isAbsolute = /^(https?:|mailto:|tel:)/.test(href);
+const resolved = external || isAbsolute ? href : url(href);
+---
+
+<a
+  class="link"
+  href={resolved}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}><slot /></a
+>
+
+<style>
+  .link {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 4px;
+    border-radius: var(--radius-sm);
+    transition:
+      color var(--dur-fast) var(--ease),
+      text-decoration-color var(--dur-fast) var(--ease);
+  }
+  .link:hover {
+    color: var(--color-fg);
+    text-decoration-color: var(--color-accent);
+  }
+</style>

@@ -1,0 +1,16 @@
+---
+---
+
+<div class="c"><slot /></div>
+
+<style>
+  .c {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+  @media (min-width: 640px) {
+    .c { padding-inline: 24px; }
+  }
+</style>

@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import Container from '../components/Container.astro';
+import Section from '../components/Section.astro';
+import Button from '../components/Button.astro';
+import Tag from '../components/Tag.astro';
+import Link from '../components/Link.astro';
+
+const colors = [
+  { name: 'bg', value: '#0b0d10' },
+  { name: 'surface', value: '#11151a' },
+  { name: 'fg', value: '#e6e9ee' },
+  { name: 'muted', value: '#8b94a1' },
+  { name: 'accent', value: '#39ff88' },
+  { name: 'border', value: '#232a33' },
+];
+const sizes = [12, 14, 16, 20, 24, 32, 48, 64];
+---
+
+<Base title="Styleguide - James Tran">
+  <main>
+    <Container>
+      <Section id="colors" title="colors">
+        <ul class="swatches">
+          {
+            colors.map((c) => (
+              <li class="swatch">
+                <span class="chip" style={`background:${c.value}`} />
+                <span class="mono">{c.name}</span>
+                <span class="mono muted">{c.value}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </Section>
+
+      <Section id="type" title="type">
+        <div class="type-list">
+          {
+            sizes.map((s) => (
+              <p class="sample" style={`font-size:${s}px`}>
+                <span class="mono muted size">{s}px</span>
+                <span class="head">Space Grotesk</span>
+                <span class="mono-s">JetBrains Mono</span>
+                <span>Inter body</span>
+              </p>
+            ))
+          }
+        </div>
+      </Section>
+
+      <Section id="components" title="components">
+        <h3 class="sub">Button</h3>
+        <div class="row">
+          <Button href="/styleguide/" variant="primary">Primary</Button>
+          <Button href="/styleguide/" variant="ghost">Ghost</Button>
+          <Button href="https://example.com" variant="primary">External</Button>
+          <Button href="mailto:hello@example.com" variant="ghost">Mailto</Button>
+        </div>
+
+        <h3 class="sub">Tag</h3>
+        <div class="row">
+          <Tag>Astro</Tag>
+          <Tag>TypeScript</Tag>
+          <Tag>Placeholder</Tag>
+        </div>
+
+        <h3 class="sub">Link</h3>
+        <div class="row">
+          <Link href="/">Internal link</Link>
+          <Link href="https://example.com" external>External link</Link>
+        </div>
+      </Section>
+    </Container>
+  </main>
+</Base>
+
+<style>
+  .swatches {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+  .swatch { display: flex; flex-direction: column; gap: 4px; }
+  .chip {
+    display: block;
+    height: 64px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+  .mono { font-family: var(--font-mono); font-size: var(--text-14); }
+  .muted { color: var(--color-muted); }
+  .type-list { display: flex; flex-direction: column; gap: 16px; }
+  .sample {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 24px;
+    line-height: 1.2;
+  }
+  .size { font-size: var(--text-12); min-width: 48px; }
+  .head { font-family: var(--font-heading); font-weight: 700; }
+  .mono-s { font-family: var(--font-mono); }
+  .sub {
+    margin: 24px 0 16px;
+    font-family: var(--font-mono);
+    font-size: var(--text-14);
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+</style>
