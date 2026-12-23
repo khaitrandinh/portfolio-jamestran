@@ -64,6 +64,18 @@ if (existsSync(astroDir)) {
   }
 }
 
+// Sticky nav must not cover anchor targets.
+{
+  let found = false;
+  if (existsSync(astroDir)) {
+    for (const f of readdirSync(astroDir).filter((n) => n.endsWith('.css'))) {
+      if (/scroll-(padding|margin)-top/.test(readFileSync(join(astroDir, f), 'utf8'))) found = true;
+    }
+  }
+  if (!found && /scroll-(padding|margin)-top/.test(html)) found = true;
+  if (!found) errors.push('built CSS missing scroll-padding-top / scroll-margin-top');
+}
+
 // Styleguide page must exist with its three sections.
 const sg = 'dist/styleguide/index.html';
 if (!existsSync(sg)) {

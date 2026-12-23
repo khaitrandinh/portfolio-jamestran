@@ -29,7 +29,9 @@
   --ease-brand: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+/* Sticky nav is 128px tall at 360px (wrapped), 56px from 640px; offset = height + 16px gap, on the 4px grid. */
 html {
+  scroll-padding-top: 148px;
   background: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-body);
@@ -47,6 +49,10 @@ body {
 h1, h2, h3, h4 {
   font-family: var(--font-heading);
   line-height: 1.15;
+}
+
+@media (min-width: 640px) {
+  html { scroll-padding-top: 76px; }
 }
 
 a {
