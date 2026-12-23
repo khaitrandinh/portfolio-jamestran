@@ -16,7 +16,7 @@ Trông như template chung chung; chữ khó đọc (contrast dưới WCAG AA); 
 
 ## Constraints
 - Astro + Tailwind (v4, qua `@tailwindcss/vite`), site tĩnh.
-- Repo public `khaitrandinh/james-tran`; link tạm `https://khaitrandinh.github.io/james-tran/`.
+- Repo public `khaitrandinh/portfolio-jamestran`; link tạm `https://khaitrandinh.github.io/portfolio-jamestran/`.
 - Nội dung chưa có: để placeholder rõ ràng ("Tên dự án 1", "email@example.com").
 
 ## Design system

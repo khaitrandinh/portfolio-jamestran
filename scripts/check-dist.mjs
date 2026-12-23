@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 // Set BASE_PATH=/ when serving from a custom domain (base '/').
-const BASE = (process.env.BASE_PATH || '/james-tran').replace(/\/+$/, '');
+const BASE = (process.env.BASE_PATH || '/portfolio-jamestran').replace(/\/+$/, '');
 const errors = [];
 const index = 'dist/index.html';
 
