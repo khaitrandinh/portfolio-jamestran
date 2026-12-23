@@ -4,8 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://khaitrandinh.github.io',
-  base: '/portfolio-jamestran',
+  site: 'https://khaitran.id.vn',
+  base: '/',
   vite: {
     plugins: [tailwindcss()],
   },
