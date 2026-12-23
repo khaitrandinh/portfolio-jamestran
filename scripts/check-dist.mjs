@@ -32,6 +32,16 @@ for (const file of walk('dist')) {
   }
 }
 
+// Home page sections.
+for (const id of ['projects', 'about', 'experience', 'contact']) {
+  if (!html.includes(`id="${id}"`)) errors.push(`dist/index.html: missing id="${id}"`);
+  if (!html.includes(`href="#${id}"`)) errors.push(`dist/index.html: nav anchor href="#${id}" missing or prefixed`);
+}
+const projectCount = (html.match(/data-project/g) || []).length;
+if (projectCount !== 3) errors.push(`dist/index.html: expected 3 data-project, found ${projectCount}`);
+if (!html.includes('<a href="mailto:') && !/<a[^>]*href="mailto:/.test(html)) errors.push('dist/index.html: missing mailto link');
+if (html.includes(`href="${BASE}/#`)) errors.push(`dist/index.html: hash link wrongly prefixed with ${BASE}`);
+
 // Reduced-motion must only disable transitions, never animations (hero caret blink).
 const astroDir = 'dist/_astro';
 if (existsSync(astroDir)) {

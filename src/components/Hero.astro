@@ -1,0 +1,74 @@
+---
+import Button from './Button.astro';
+import Container from './Container.astro';
+import { site } from '../data/site';
+---
+
+<section class="hero">
+  <Container>
+    <p class="role">{site.role}</p>
+    <h1>{site.name}<span class="caret" aria-hidden="true"></span></h1>
+    <p class="tagline">{site.tagline}</p>
+    <div class="actions">
+      <a class="cta" href="#projects">Xem dự án</a>
+      <Button href={`mailto:${site.email}`} variant="ghost">Gửi email</Button>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .hero { padding-block: 64px; }
+  .role {
+    margin: 0 0 16px;
+    font-family: var(--font-mono);
+    font-size: var(--text-14);
+    color: var(--color-accent);
+  }
+  h1 {
+    margin: 0 0 24px;
+    font-size: var(--text-48);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .tagline {
+    max-width: 560px;
+    margin: 0 0 32px;
+    font-size: var(--text-20);
+    color: var(--color-muted);
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 16px; }
+  .caret {
+    display: inline-block;
+    width: 0.5ch;
+    height: 0.9em;
+    margin-left: 8px;
+    vertical-align: -0.05em;
+    background: var(--color-accent);
+    animation: blink 1s steps(1, end) infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+  /* Same look as Button primary, but a plain in-page anchor (no url()). */
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 20px;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+    background: var(--color-accent);
+    color: var(--color-bg);
+    font-family: var(--font-mono);
+    font-size: var(--text-14);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .cta:hover { background: transparent; color: var(--color-accent); }
+  @media (min-width: 640px) {
+    .hero { padding-block: 96px; }
+    h1 { font-size: var(--text-64); }
+  }
+</style>

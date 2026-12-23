@@ -1,9 +1,57 @@
 ---
 import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import Container from '../components/Container.astro';
+import Section from '../components/Section.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Button from '../components/Button.astro';
+import Footer from '../components/Footer.astro';
+import { site, projects, experience } from '../data/site';
 ---
 
 <Base title="James Tran">
-  <main class="container">
-    <h1>James Tran</h1>
+  <Nav />
+  <main>
+    <Hero />
+    <Container>
+      <Section id="projects" title="dự án">
+        <div class="grid">
+          {projects.map((p) => <ProjectCard project={p} />)}
+        </div>
+      </Section>
+      <Section id="about" title="giới thiệu">
+        <p class="about">Đoạn giới thiệu bản thân sẽ được viết ở đây. Đây là nội dung giữ chỗ.</p>
+      </Section>
+      <Section id="experience" title="kinh nghiệm">
+        <ul class="timeline">
+          {experience.map((e) => (
+            <li>
+              <span class="period">{e.period}</span>
+              <span class="what"><strong>{e.role}</strong> · {e.place}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <Section id="contact" title="liên hệ">
+        <p class="about">Muốn trao đổi? Gửi email cho mình.</p>
+        <Button href={`mailto:${site.email}`}>{site.email}</Button>
+      </Section>
+    </Container>
   </main>
+  <Footer />
 </Base>
+
+<style>
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  @media (min-width: 1024px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .about { max-width: 640px; margin: 0 0 24px; color: var(--color-muted); }
+  .timeline { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+  .timeline li { display: grid; gap: 4px; }
+  .period { font-family: var(--font-mono); font-size: var(--text-14); color: var(--color-accent); }
+  @media (min-width: 640px) {
+    .timeline li { grid-template-columns: 200px 1fr; gap: 24px; }
+  }
+</style>

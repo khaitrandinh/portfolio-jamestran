@@ -1,0 +1,72 @@
+---
+import { url } from '../lib/url';
+import { site } from '../data/site';
+
+const items = [
+  { id: 'projects', label: 'Dự án' },
+  { id: 'about', label: 'Giới thiệu' },
+  { id: 'experience', label: 'Kinh nghiệm' },
+  { id: 'contact', label: 'Liên hệ' },
+];
+---
+
+<header class="nav">
+  <div class="inner">
+    <a class="logo" href={url('/')}>{site.name}</a>
+    <nav aria-label="Chính">
+      <ul>
+        {items.map((i) => <li><a href={`#${i.id}`}>{i.label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding: 8px 16px;
+  }
+  @media (min-width: 640px) {
+    .inner { padding-inline: 24px; }
+  }
+  .logo {
+    font-family: var(--font-mono);
+    font-size: var(--text-14);
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--color-accent);
+    border-radius: var(--radius-sm);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li a {
+    display: inline-block;
+    padding: 8px 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-14);
+    color: var(--color-muted);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    transition: color var(--dur-fast) var(--ease);
+  }
+  li a:hover { color: var(--color-accent); }
+</style>

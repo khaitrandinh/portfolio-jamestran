@@ -1,0 +1,38 @@
+---
+import Tag from './Tag.astro';
+import Link from './Link.astro';
+import type { Project } from '../data/site';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+---
+
+<article class="card" data-project>
+  <h3>{project.title}</h3>
+  <p>{project.blurb}</p>
+  <ul class="tags">
+    {project.tags.map((t) => <li><Tag>{t}</Tag></li>)}
+  </ul>
+  {project.href && <Link href={project.href} external>Xem dự án</Link>}
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+    padding: 24px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: border-color var(--dur-base) var(--ease);
+  }
+  .card:hover { border-color: var(--color-accent); }
+  h3 { margin: 0; font-size: var(--text-24); }
+  p { margin: 0; color: var(--color-muted); }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+</style>
