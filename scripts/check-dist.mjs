@@ -203,6 +203,22 @@ if (!existsSync(sg)) {
   }
 }
 
+// Metrics strip: four count-up elements whose text is the final value.
+{
+  const els = [...html.matchAll(/<([a-z0-9]+)([^>]*\bdata-countup\b[^>]*)>([^<]*)<\/\1>/g)];
+  const want = ['0.4', '45', '70', '200'];
+  const got = els.map((m) => (m[2].match(/data-to="([^"]*)"/) || [, ''])[1]);
+  if (got.join('|') !== want.join('|')) errors.push(`dist/index.html: data-countup data-to values are "${got.join('|')}", expected "${want.join('|')}"`);
+  els.forEach((m, i) => {
+    if (m[3].trim() !== want[i]) errors.push(`dist/index.html: data-countup #${i + 1} text is "${m[3].trim()}", expected "${want[i]}"`);
+  });
+  const total = els.length;
+  if (total !== 4) errors.push(`dist/index.html: expected 4 data-countup, found ${total}`);
+  for (const label of ['one analytics chart after SQL tuning', 'lower Nami Sea latency (15s → 7–8s)', 'less time spent debugging agents', 'partners in the referral system']) {
+    if (!html.includes(label)) errors.push(`dist/index.html: metric label "${label}" missing`);
+  }
+}
+
 if (errors.length) {
   console.error('FAIL:\n' + errors.map((e) => ' - ' + e).join('\n'));
   process.exit(1);

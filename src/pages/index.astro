@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
+import MetricsStrip from '../components/anim/MetricsStrip.astro';
 import Container from '../components/Container.astro';
 import Section from '../components/Section.astro';
 import ProjectCard from '../components/ProjectCard.astro';
@@ -18,6 +19,7 @@ import { about, skills, projects, experience } from '../data/site';
   <Nav />
   <main>
     <Hero />
+    <MetricsStrip />
     <Container>
       <Section id="projects" title="projects">
         <div class="grid">
