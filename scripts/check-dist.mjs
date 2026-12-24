@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 // Set BASE_PATH=/ when serving from a custom domain (base '/').
 const BASE = (process.env.BASE_PATH || '/portfolio-jamestran').replace(/\/+$/, '');
@@ -109,6 +110,29 @@ if (existsSync(astroDir)) {
   }
   if (!found && /scroll-(padding|margin)-top/.test(html)) found = true;
   if (!found) errors.push('built CSS missing scroll-padding-top / scroll-margin-top');
+}
+
+// Shared infrastructure: js class set inline in <head>, reveal CSS, no external scripts, JS budget.
+{
+  const head = (html.match(/<head[^>]*>([\s\S]*?)<\/head>/) || [, ''])[1];
+  const inline = [...head.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  if (!inline.some((s) => /classList\.add\(\s*['"]js['"]\s*\)/.test(s))) errors.push('dist/index.html: no inline <head> script adding class "js" to <html>');
+  if (/<script[^>]*\bsrc="https?:/i.test(html)) errors.push('dist/index.html: external <script src="http...">');
+  let cssAll = '';
+  let jsGz = 0;
+  if (existsSync(astroDir)) {
+    for (const f of readdirSync(astroDir)) {
+      const buf = readFileSync(join(astroDir, f));
+      if (f.endsWith('.css')) cssAll += buf.toString('utf8');
+      if (f.endsWith('.js')) jsGz += gzipSync(buf).length;
+    }
+  }
+  // Astro inlines small bundled scripts into the HTML; count those too.
+  for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) jsGz += gzipSync(Buffer.from(m[1])).length;
+  for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) cssAll += m[1];
+  if (!cssAll.includes('.is-revealed')) errors.push('built CSS: missing .is-revealed');
+  console.log(`client JS gzip total: ${jsGz} bytes (budget 10240)`);
+  if (jsGz >= 10240) errors.push(`client JS gzip ${jsGz} >= 10240 bytes`);
 }
 
 // Styleguide page must exist with its three sections.

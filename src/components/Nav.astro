@@ -68,5 +68,6 @@ const items = [
     border-radius: var(--radius-sm);
     transition: color var(--dur-fast) var(--ease);
   }
-  li a:hover { color: var(--color-accent); }
+  li a:hover,
+  li a[aria-current='true'] { color: var(--color-accent); }
 </style>

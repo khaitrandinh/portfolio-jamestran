@@ -71,6 +71,15 @@ a {
   color: var(--color-bg);
 }
 
+/* Progressive enhancement: hidden-until-revealed only when JS is running. */
+.js [data-reveal] {
+  transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease);
+}
+.js [data-reveal]:not(.is-revealed) {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
 /* Reduced motion: disable transitions and smooth scroll only. Component-level
    rules handle animations (the hero caret goes solid). */
 @media (prefers-reduced-motion: reduce) {
@@ -79,5 +88,12 @@ a {
   *::after {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal]:not(.is-revealed) {
+    opacity: 1;
+    transform: none;
   }
 }

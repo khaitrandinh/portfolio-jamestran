@@ -18,9 +18,14 @@ const { title, description = 'Portfolio của James Tran.' } = Astro.props;
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0b0d10" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <title>{title}</title>
   </head>
   <body>
     <slot />
+    <script>
+      import { initInView } from '../scripts/inview';
+      initInView();
+    </script>
   </body>
 </html>

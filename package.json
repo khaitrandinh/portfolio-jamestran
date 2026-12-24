@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro build && node scripts/check-dist.mjs"
+    "test": "node --test 'src/scripts/*.test.ts'",
+    "check": "npm run test && astro build && node scripts/check-dist.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.2",
