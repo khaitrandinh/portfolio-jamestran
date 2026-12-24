@@ -11,8 +11,8 @@ const u = Buffer.from(contact.user).toString('base64');
 const d = Buffer.from(contact.domain).toString('base64');
 ---
 
-<button type="button" class={`btn btn-${variant}`} data-email data-u={u} data-d={d}><slot>Gửi email</slot></button>
-<noscript><span class="nojs">Bật JavaScript để xem địa chỉ email.</span></noscript>
+<button type="button" class={`btn btn-${variant}`} data-email data-u={u} data-d={d}><slot>Send email</slot></button>
+<noscript><span class="nojs">Enable JavaScript to see the email address.</span></noscript>
 
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-email]').forEach((el) => {

@@ -15,7 +15,7 @@ const { project } = Astro.props;
   <ul class="tags">
     {project.tags.map((t) => <li><Tag>{t}</Tag></li>)}
   </ul>
-  {project.href && <Link href={project.href} external>Xem dự án</Link>}
+  {project.href && <Link href={project.href} external>View project</Link>}
 </article>
 
 <style>

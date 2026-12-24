@@ -2,8 +2,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-// Set BASE_PATH=/ when serving from a custom domain (base '/').
-const BASE = (process.env.BASE_PATH || '/portfolio-jamestran').replace(/\/+$/, '');
+// Defaults to '/' (custom domain). Set BASE_PATH=/sub-path to check a subpath deployment.
+const BASE = (process.env.BASE_PATH || '/').replace(/\/+$/, '');
 const errors = [];
 const index = 'dist/index.html';
 
@@ -20,11 +20,15 @@ function walk(dir) {
 }
 
 const html = readFileSync(index, 'utf8');
-if (!html.includes('lang="vi"')) errors.push('dist/index.html: missing lang="vi"');
 if (!/<title>/.test(html)) errors.push('dist/index.html: missing <title>');
 
+const VI = /[àáảãạăắằẳẵặâấầẩẫậèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵđ]/i;
 for (const file of walk('dist')) {
   const src = readFileSync(file, 'utf8');
+  if (!/<html lang="en"/.test(src)) errors.push(`${file}: missing <html lang="en"`);
+  const visible = src.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
+  const vm = visible.match(VI);
+  if (vm) errors.push(`${file}: Vietnamese character "${vm[0]}" found in site content`);
   for (const m of src.matchAll(/href="(\/[^"]*)"/g)) {
     const href = m[1];
     if (href.startsWith('//')) continue;
@@ -38,6 +42,11 @@ for (const file of walk('dist')) {
 for (const id of ['projects', 'about', 'experience', 'contact']) {
   if (!html.includes(`id="${id}"`)) errors.push(`dist/index.html: missing id="${id}"`);
   if (!html.includes(`href="#${id}"`)) errors.push(`dist/index.html: nav anchor href="#${id}" missing or prefixed`);
+}
+{
+  const nav = (html.match(/<nav[^>]*>([\s\S]*?)<\/nav>/) || [, ''])[1];
+  const labels = [...nav.matchAll(/<a[^>]*>([^<]*)<\/a>/g)].map((m) => m[1].trim()).join('|');
+  if (labels !== 'Projects|About|Experience|Contact') errors.push(`dist/index.html: nav labels are "${labels}"`);
 }
 const projectCount = (html.match(/data-project/g) || []).length;
 if (projectCount !== 3) errors.push(`dist/index.html: expected 3 data-project, found ${projectCount}`);

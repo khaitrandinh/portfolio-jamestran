@@ -3,17 +3,17 @@ import { url } from '../lib/url';
 import { site } from '../data/site';
 
 const items = [
-  { id: 'projects', label: 'Dự án' },
-  { id: 'about', label: 'Giới thiệu' },
-  { id: 'experience', label: 'Kinh nghiệm' },
-  { id: 'contact', label: 'Liên hệ' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'contact', label: 'Contact' },
 ];
 ---
 
 <header class="nav">
   <div class="inner">
     <a class="logo" href={url('/')}>{site.name}</a>
-    <nav aria-label="Chính">
+    <nav aria-label="Main">
       <ul>
         {items.map((i) => <li><a href={`#${i.id}`}>{i.label}</a></li>)}
       </ul>
