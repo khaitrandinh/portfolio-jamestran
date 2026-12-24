@@ -45,6 +45,8 @@ const { project } = Astro.props;
   /* Fixed 16:9 frame so the animated diagram never shifts the layout. */
   .visual {
     align-self: stretch;
+    width: 100%;
+    max-width: 520px;
     aspect-ratio: 16 / 9;
     overflow: hidden;
     background: var(--color-bg);

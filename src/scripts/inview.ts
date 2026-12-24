@@ -7,6 +7,7 @@ function runCountUp(el: HTMLElement): void {
   const to = Number(el.dataset.to ?? 0);
   const decimals = Number(el.dataset.decimals ?? 0);
   const suffix = el.dataset.suffix ?? '';
+  el.textContent = formatCount(from, to, 0, decimals) + suffix;
   const start = performance.now();
   const tick = (now: number) => {
     const t = Math.min(1, (now - start) / COUNT_MS);
@@ -41,9 +42,10 @@ function setup(root: ParentNode): void {
   const play = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
-        if (e.isIntersecting) visible.add(e.target);
+        const on = e.isIntersecting && e.intersectionRatio >= 0.25;
+        if (on) visible.add(e.target);
         else visible.delete(e.target);
-        e.target.classList.toggle('is-playing', e.isIntersecting && !document.hidden);
+        e.target.classList.toggle('is-playing', on && !document.hidden);
       }
     },
     { threshold: 0.25 },
@@ -60,13 +62,19 @@ function setup(root: ParentNode): void {
         if (!e.isIntersecting) continue;
         const el = e.target as HTMLElement;
         once.unobserve(el);
-        if (el.hasAttribute('data-reveal')) el.classList.add('is-revealed');
+        if (el.hasAttribute('data-reveal')) {
+          el.classList.add('is-revealed');
+          if (!reduced) el.querySelectorAll<HTMLElement>('[data-countup]').forEach(runCountUp);
+        }
         if (el.hasAttribute('data-countup') && !reduced) runCountUp(el);
       }
     },
     { threshold: 0, rootMargin: '0px 0px -10% 0px' },
   );
-  root.querySelectorAll('[data-reveal], [data-countup]').forEach((el) => once.observe(el));
+  root.querySelectorAll('[data-reveal], [data-countup]').forEach((el) => {
+    if (el.hasAttribute('data-countup') && el.closest('[data-reveal]')) return;
+    once.observe(el);
+  });
 
   // Nav spy: aria-current on the link whose section crosses the upper band of the viewport.
   const links = new Map<string, Element>();

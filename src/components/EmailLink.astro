@@ -12,7 +12,7 @@ const d = Buffer.from(contact.domain).toString('base64');
 ---
 
 <button type="button" class={`btn btn-${variant}`} data-email data-u={u} data-d={d}><slot>Send email</slot></button>
-<noscript><span class="nojs">Enable JavaScript to see the email address.</span></noscript>
+<noscript><span class="nojs">Enable JavaScript to see the email address, or reach me on LinkedIn.</span></noscript>
 
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-email]').forEach((el) => {
@@ -45,5 +45,6 @@ const d = Buffer.from(contact.domain).toString('base64');
   .btn-primary:hover { background: transparent; color: var(--color-accent); }
   .btn-ghost { background: transparent; color: var(--color-fg); border-color: var(--color-border); }
   .btn-ghost:hover { border-color: var(--color-accent); color: var(--color-accent); }
+  :global(html:not(.js)) [data-email] { display: none; }
   .nojs { font-family: var(--font-mono); font-size: var(--text-14); color: var(--color-muted); }
 </style>

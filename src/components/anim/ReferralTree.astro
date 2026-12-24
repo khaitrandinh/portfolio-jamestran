@@ -5,6 +5,7 @@
 // Base (non-animated) styles are the FINAL frame: the full 4-tier tree and the "4-tier"
 // label. That frame shows when paused, without JS, and under prefers-reduced-motion.
 //
+// Two systems are shown as one animation (2-tier, then 4-tier); the label says so.
 // Story (9s loop, global %): the 2-tier tree (root + tiers 1-2) sends commission pulses up
 // to the root (10-35%), grows tiers 3 and 4 (40-50%, label swaps to 4-tier), sends pulses
 // from the new leaves all the way up (52-87%), then tiers 3-4 fade out (90-96%) so the loop
@@ -36,7 +37,7 @@ const pulses4 = [0, 3, 6, 9, 12, 15].map((i, n) => ({ style: `${pathVars(4, i)};
   class="tree"
   data-play
   role="img"
-  aria-label="Referral tree diagram: a 2-tier partner tree grows into a 4-tier tree across 200+ partners, with commission pulses flowing up from the leaves to the root"
+  aria-label="Referral system diagram: 2-tier and 4-tier referral trees across 200+ partners, with commission pulses flowing up to the root"
 >
   <svg viewBox="0 0 288 162" aria-hidden="true" focusable="false">
     <path class="edge" d={edges(1) + edges(2)} />
@@ -77,7 +78,7 @@ const pulses4 = [0, 3, 6, 9, 12, 15].map((i, n) => ({ style: `${pathVars(4, i)};
   .root { fill: var(--color-accent); }
   .root-hit { fill: none; stroke: var(--color-accent); stroke-width: 1; }
   .pulse { fill: var(--color-accent); }
-  text { font-family: var(--font-mono); font-size: 11px; }
+  text { font-family: var(--font-mono); font-size: 12px; }
   .tier { fill: var(--color-accent); }
   .muted { fill: var(--color-muted); }
 

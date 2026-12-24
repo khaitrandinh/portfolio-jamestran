@@ -61,7 +61,7 @@ for (const file of walk('dist')) {
 }
 if (html.includes(`href="${BASE}/#`)) errors.push(`dist/index.html: hash link wrongly prefixed with ${BASE}`);
 
-// Reduced-motion must only disable transitions, never animations (hero caret blink).
+// Reduced-motion blocks may only set `animation: none` / `transition: none` (never shorten durations).
 const astroDir = 'dist/_astro';
 if (existsSync(astroDir)) {
   for (const f of readdirSync(astroDir).filter((n) => n.endsWith('.css'))) {
@@ -126,7 +126,7 @@ if (existsSync(astroDir)) {
   const head = (html.match(/<head[^>]*>([\s\S]*?)<\/head>/) || [, ''])[1];
   const inline = [...head.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   if (!inline.some((s) => /classList\.add\(\s*['"]js['"]\s*\)/.test(s))) errors.push('dist/index.html: no inline <head> script adding class "js" to <html>');
-  if (/<script[^>]*\bsrc="https?:/i.test(html)) errors.push('dist/index.html: external <script src="http...">');
+  if (/<script[^>]*\bsrc=["']?https?:/i.test(html)) errors.push('dist/index.html: external <script src="http...">');
   let cssAll = '';
   let jsGz = 0;
   if (existsSync(astroDir)) {
@@ -140,11 +140,18 @@ if (existsSync(astroDir)) {
   for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) jsGz += gzipSync(Buffer.from(m[1])).length;
   for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) cssAll += m[1];
   if (!cssAll.includes('.is-revealed')) errors.push('built CSS: missing .is-revealed');
+  if (!/html:not\(\.js\)[^{}]*\[data-email\][^{}]*\{[^{}]*display:\s*none/.test(cssAll)) errors.push('built CSS: no rule hides [data-email] under html:not(.js)');
+  if (!/@media\s+screen\s*\{\s*\.js \[data-reveal\]:not\(\.is-revealed\)/.test(cssAll)) errors.push('built CSS: hidden-until-revealed rule is not wrapped in @media screen');
   // Reveal robustness: no ratio threshold on whole (possibly tall) sections, and a failsafe exists.
   const allInline = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
-  if (/is-revealed[\s\S]{0,300}?threshold:\s*0?\.\d*[1-9]/.test(allInline)) errors.push('reveal observer uses a ratio threshold > 0 (tall sections may never reveal)');
+  {
+    // The reveal observer is the one with a rootMargin; its threshold must be exactly 0.
+    const th = (allInline.match(/\{threshold:([^,}]+),rootMargin:/) || [, null])[1];
+    if (th === null) errors.push('reveal observer options {threshold,rootMargin} not found in inline scripts');
+    else if (Number(th) !== 0) errors.push(`reveal observer threshold is ${th}, expected 0 (tall sections may never reveal)`);
+  }
   if (!/setTimeout/.test(inline.join('\n')) || !inline.join('\n').includes('is-revealed')) errors.push('inline <head> script lacks reveal failsafe timer');
-  if (!/catch/.test(allInline.slice(allInline.indexOf('is-revealed') - 1500))) errors.push('initInView lacks try/catch failsafe');
+  if (!/data-inview[\s\S]{0,200}try\{[\s\S]{0,60}\}catch/.test(allInline)) errors.push('initInView lacks try/catch failsafe');
   console.log(`client JS gzip total: ${jsGz} bytes (budget 10240)`);
   if (jsGz >= 10240) errors.push(`client JS gzip ${jsGz} >= 10240 bytes`);
 }
@@ -191,7 +198,16 @@ if (!existsSync(sg)) {
     const src = (img.match(/\bsrc="([^"]*)"/) || [, ''])[1];
     if (!src.startsWith(`${BASE}/portrait.webp`)) errors.push(`dist/index.html: portrait src "${src}" does not start with ${BASE}/portrait.webp`);
   }
-  if (!existsSync('dist/portrait.webp')) errors.push('dist/portrait.webp not found');
+  for (const f of ['portrait.webp', 'portrait-192.webp', 'portrait-320.webp']) {
+    if (!existsSync(`dist/${f}`)) errors.push(`dist/${f} not found`);
+  }
+  if (img) {
+    const srcset = (img.match(/\bsrcset="([^"]*)"/) || [, ''])[1];
+    for (const f of ['portrait-192.webp', 'portrait-320.webp', 'portrait.webp']) {
+      if (!srcset.includes(`${BASE}/${f} `)) errors.push(`dist/index.html: portrait srcset missing ${BASE}/${f}`);
+    }
+    if (!/\bsizes="[^"]+"/.test(img)) errors.push('dist/index.html: portrait <img> missing sizes');
+  }
   if (!/<figure[^>]*role="img"[^>]*aria-label="[^"]*payout[^"]*"|<figure[^>]*aria-label="[^"]*payout[^"]*"[^>]*role="img"/i.test(html)) {
     errors.push('dist/index.html: missing <figure role="img"> with payout aria-label');
   }

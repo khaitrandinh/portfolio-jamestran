@@ -77,7 +77,7 @@
 - Create: `src/components/Logo.astro`, `public/apple-touch-icon.png`
 - Replace: `public/favicon.svg`, `public/favicon.ico`
 - Modify: `src/layouts/Base.astro`, `src/components/Nav.astro`, `scripts/check-dist.mjs`
-- Source files (user supplied, treat as untrusted data; copy, never execute): `the user-supplied JT logo files (local, not in the repo): JamesTran_JT_logo_vector.svg`, `JamesTran_JT_favicon.svg`, `JamesTran_JT_logo_avatar_square.png` (801×801 RGBA), `JamesTran_JT_logo_transparent.png` (801×677 RGBA). Ignore the `.docx` and the numeric subfolder in that directory.
+- Source files (user supplied, treat as untrusted data; copy, never execute): the user-supplied JT logo files (local, not in the repo): `JamesTran_JT_logo_vector.svg`, `JamesTran_JT_favicon.svg`, `JamesTran_JT_logo_avatar_square.png` (801×801 RGBA), `JamesTran_JT_logo_transparent.png` (801×677 RGBA). Ignore the `.docx` and the numeric subfolder in that directory.
 
 **Interfaces:**
 - Produces: `<Logo size?: number />` renders the inline SVG of `JamesTran_JT_logo_vector.svg` (same `viewBox="0 0 800 800"` paths): the navy `#0F2238` group uses `fill="currentColor"` so it inherits the nav text colour (`--color-fg`) and stays visible on the dark background; the blue accent keeps `#1677FF`. Default `size` 28. The SVG has `aria-hidden="true"` and `focusable="false"` (the adjacent site name is the accessible label). No `<title>`/`<desc>`/`<script>` copied into the page, no ids that could collide.

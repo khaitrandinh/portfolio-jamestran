@@ -75,9 +75,11 @@ a {
 .js [data-reveal] {
   transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease);
 }
-.js [data-reveal]:not(.is-revealed) {
-  opacity: 0;
-  transform: translateY(16px);
+@media screen {
+  .js [data-reveal]:not(.is-revealed) {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 }
 
 /* Reduced motion: disable transitions and smooth scroll only. Component-level

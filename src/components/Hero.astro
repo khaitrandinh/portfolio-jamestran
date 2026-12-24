@@ -22,6 +22,8 @@ import { url } from '../lib/url';
       <img
         class="portrait"
         src={url('/portrait.webp')}
+        srcset={`${url('/portrait-192.webp')} 192w, ${url('/portrait-320.webp')} 320w, ${url('/portrait.webp')} 640w`}
+        sizes="(min-width: 1024px) 320px, (min-width: 640px) 160px, 96px"
         alt="Portrait of James Tran"
         width="320"
         height="320"

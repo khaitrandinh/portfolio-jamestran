@@ -13,8 +13,8 @@
 const nodes = [
   { id: 'q', label: 'Question', x: 6, y: 48, w: 64 },
   { id: 'r', label: 'Router', x: 82, y: 48, w: 52 },
-  { id: 'ret', label: 'Retriever', x: 146, y: 24, w: 70 },
-  { id: 'tool', label: 'Tool', x: 146, y: 72, w: 70 },
+  { id: 'ret', label: 'Retriever', x: 146, y: 24, w: 74 },
+  { id: 'tool', label: 'Tool', x: 146, y: 72, w: 74 },
   { id: 'a', label: 'Answer', x: 228, y: 48, w: 52 },
   { id: 'c', label: 'Redis cache', x: 102, y: 116, w: 88 },
 ];
@@ -25,10 +25,10 @@ const H = 24;
   class="agent"
   data-play
   role="img"
-  aria-label="Multi-agent assistant diagram: a question is routed through a router to retriever and tool agents and on to an answer, then a Redis cache shortcut cuts latency from 15s to 7–8s"
+  aria-label="Multi-agent assistant diagram: a question is routed through a router to retriever and tool agents and on to an answer, then a Redis cache shortcut is shown alongside latency dropping from 15s to 7–8s"
 >
   <svg viewBox="0 0 288 162" aria-hidden="true" focusable="false">
-    <path class="edge" d="M70 60H82M134 60H140M140 36V84M140 36H146M140 84H146M216 36H222V84M216 84H222M222 60H228" />
+    <path class="edge" d="M70 60H82M134 60H140M140 36V84M140 36H146M140 84H146M220 36H224V84M220 84H224M224 60H228" />
     <path class="edge short" d="M38 72V128H102M190 128H254V72" />
     <path class="edge lit-path" d="M38 72V128H102M190 128H254V72" />
 
@@ -66,7 +66,7 @@ const H = 24;
   .lit-path { stroke: var(--color-accent); }
   .box { fill: var(--color-surface); stroke: var(--color-border); stroke-width: 1; }
   .lit { fill: var(--color-accent); fill-opacity: 0.08; stroke: var(--color-accent); }
-  text { font-family: var(--font-mono); font-size: 11px; fill: var(--color-fg); }
+  text { font-family: var(--font-mono); font-size: 12px; fill: var(--color-fg); }
   .muted { fill: var(--color-muted); }
   .slow { fill: var(--color-danger); }
   .fast { fill: var(--color-accent); }

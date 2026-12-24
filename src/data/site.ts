@@ -70,7 +70,7 @@ export const projects: Project[] = [
   {
     title: 'Nami Sea · GenAI Assistant',
     blurb:
-      'Led the move from PoC to production for a RAG assistant with LangGraph multi-agent routing, cutting response latency by over 45% (about 15s to 7–8s) through Redis caching.',
+      'Led the move from PoC to production for a RAG assistant with LangGraph multi-agent routing, cutting response latency by over 45% (about 15s to 7–8s) through Redis caching and backend optimization.',
     tags: ['TypeScript', 'NestJS', 'LangGraph', 'Pinecone', 'Redis'],
     visual: 'agent',
   },

@@ -9,7 +9,7 @@ Yêu cầu Node 22 (>= 22.23.4).
 ```bash
 npm ci
 npm run dev      # dev server
-npm run check    # build + kiểm tra dist
+npm run check    # unit test + build + kiểm tra dist
 ```
 
 ## Stack
@@ -39,5 +39,5 @@ Dùng `example.com` làm ví dụ, thay bằng domain thật.
    `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
 2. Thêm bản ghi CNAME `www` trỏ về `khaitrandinh.github.io`.
 3. Tạo `public/CNAME` chứa đúng một dòng: `example.com`.
-4. Trong `astro.config.mjs`, đặt `site: 'https://example.com'` và `base: '/'`. `scripts/check-dist.mjs` mặc định kiểm tra base `/portfolio-jamestran`; đặt biến môi trường `BASE_PATH=/` (ví dụ `BASE_PATH=/ npm run check`, và trong bước `npm run check` của workflow) để kiểm tra đúng base mới.
+4. Trong `astro.config.mjs`, đặt `site: 'https://example.com'` và `base: '/'`. `scripts/check-dist.mjs` mặc định kiểm tra base `/`; nếu deploy dưới đường dẫn con, đặt biến môi trường `BASE_PATH=/ten-duong-dan` (ví dụ `BASE_PATH=/portfolio-jamestran npm run check`) để kiểm tra đúng base.
 5. Trên GitHub: Settings -> Pages -> Custom domain, nhập domain, bật Enforce HTTPS.

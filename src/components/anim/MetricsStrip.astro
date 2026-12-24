@@ -9,9 +9,9 @@ import Container from '../Container.astro';
     <ul class="grid">
       <li class="cell">
         <p class="big">
-          <span class="from">6.5s</span><span class="arrow" aria-hidden="true">→</span><span class="num"><span data-countup data-from="6.5" data-to="0.4" data-decimals="1">0.4</span>s</span>
+          <span class="from">6.5s</span><span class="arrow" aria-hidden="true">→</span><span class="sr-only"> to </span><span class="num"><span data-countup data-from="6.5" data-to="0.4" data-decimals="1">0.4</span>s</span>
         </p>
-        <div class="bar" role="img" aria-label="Bar shrinking from 6.5 seconds to 0.4 seconds" data-play>
+        <div class="bar" aria-hidden="true" data-play>
           <span class="fill"></span>
         </div>
         <p class="label">one analytics chart after SQL tuning</p>
@@ -53,6 +53,16 @@ import Container from '../Container.astro';
     line-height: 1.1;
     color: var(--color-accent);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
     white-space: nowrap;
   }
   .from { color: var(--color-muted); font-size: var(--text-20); }

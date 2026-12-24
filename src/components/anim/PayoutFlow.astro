@@ -6,15 +6,17 @@
 // and under prefers-reduced-motion.
 //
 // Story (8s loop, global %): four payouts leave Batch, pass 2FA, Hold wallet and Split
-// sub-orders (each dot splits into two sub-order dots) and merge at Settlement. tx_03
-// fails its wallet hold (~34%), is parked above the rail in danger red, auto-retries,
-// turns green (~45%) and rejoins; Settlement shows a check once all four land (~66%).
+// sub-orders (each dot splits into two sub-order dots) and merge at Settlement. One payout
+// fails (~27%), is parked above the rail in danger red, auto-retries, turns green (~37%)
+// and rejoins; Settlement shows a check once all four land (~66%).
+// Lane dots fade out by 84% of their own cycle: the largest lane delay is 12% of the loop,
+// so every dot is gone by the global 96% mark, when the nodes start to dim.
 const steps = ['Batch', '2FA', 'Hold wallet', 'Split sub-orders', 'Settlement'];
 const lanes = [
-  { id: 'tx_01', delay: '0s' },
-  { id: 'tx_02', delay: '0.32s' },
-  { id: 'tx_03', delay: '0.64s', fail: true },
-  { id: 'tx_04', delay: '0.96s' },
+  { delay: '0s' },
+  { delay: '0.32s' },
+  { delay: '0.64s', fail: true },
+  { delay: '0.96s' },
 ];
 ---
 
@@ -25,7 +27,7 @@ const lanes = [
   aria-label="Payout flow diagram: batch, 2FA approval, wallet hold, split into sub-orders, settlement, with automatic retry on failure"
 >
   <div class="bar" aria-hidden="true">
-    <span class="title"><span class="tick"></span>payouts / run 2412</span>
+    <span class="title"><span class="tick"></span>payouts / batch run</span>
     <span class="count">
       settled <span class="odo"><span class="strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></span></span>/4
     </span>
@@ -44,7 +46,6 @@ const lanes = [
               </svg>
             )}
           </span>
-          {i === 2 && <span class="tag">retry 1/3</span>}
           <span class="label"><span class="n">{`0${i + 1}`}</span> <span class="name">{name}</span></span>
         </li>
       ))}
@@ -57,9 +58,9 @@ const lanes = [
   </div>
 
   <div class="log" aria-hidden="true">
-    <span class="msg m1">&gt; processing batch 2412 &middot; 4 payouts</span>
-    <span class="msg m2">&gt; tx_03 hold failed &middot; auto-retry 1/3</span>
-    <span class="msg m3">&gt; 4/4 settled &middot; proof stored</span>
+    <span class="msg m1">&gt; processing batch</span>
+    <span class="msg m2">&gt; payout failed &middot; auto-retry</span>
+    <span class="msg m3">&gt; all settled &middot; proof stored</span>
   </div>
 </figure>
 
@@ -198,20 +199,9 @@ const lanes = [
   /* Narrow widths: alternate labels above/below so neighbours never collide. */
   .s2 .label,
   .s4 .label { top: auto; bottom: 28px; }
-  /* Below 640px: keep "Split sub-orders" clear of the parked tx_03 dot over Hold wallet. */
+  /* Below 640px: keep "Split sub-orders" clear of the parked failed-payout dot over Hold wallet. */
   .s4 .label { transform: translateX(-40%); }
   .n { display: none; color: var(--color-muted); }
-  .tag {
-    position: absolute;
-    left: 0;
-    bottom: 32px;
-    transform: translateX(-50%);
-    white-space: nowrap;
-    color: var(--color-danger);
-    opacity: 0;
-    /* Too tight beside the above-row labels on phones; the log line carries the retry text. */
-    visibility: hidden;
-  }
 
   .lane {
     position: absolute;
@@ -246,7 +236,6 @@ const lanes = [
     .bar, .log { padding-inline: 24px; }
     .msg { inset-inline: 24px; }
     .n { display: inline; }
-    .tag { visibility: visible; }
     .s2 .label,
     .s4 .label { bottom: 16px; }
     .s4 .label { transform: translateX(-50%); }
@@ -284,7 +273,6 @@ const lanes = [
   .flow.is-playing .s5 { animation: reach-5 var(--loop) linear infinite; }
   .flow.is-playing .s5 .node { animation: settle var(--loop) linear infinite; }
   .flow.is-playing .s5 path { animation: check var(--loop) var(--ease) infinite; }
-  .flow.is-playing .tag { animation: tag var(--loop) linear infinite; }
   .flow.is-playing .strip { animation: odo var(--loop) steps(1, end) infinite; }
   .flow.is-playing .m1 { animation: m1 var(--loop) linear infinite; }
   .flow.is-playing .m2 { animation: m2 var(--loop) linear infinite; }
@@ -298,8 +286,8 @@ const lanes = [
     13%, 17% { transform: translateX(30%); }
     24%, 28% { transform: translateX(50%); }
     35%, 39% { transform: translateX(70%); }
-    46%, 90% { transform: translateX(90%); opacity: 1; }
-    96%, 100% { transform: translateX(90%); opacity: 0; }
+    46%, 80% { transform: translateX(90%); opacity: 1; }
+    84%, 100% { transform: translateX(90%); opacity: 0; }
   }
   @keyframes tx-fail {
     0% { transform: translateX(10%); opacity: 0; }
@@ -308,10 +296,10 @@ const lanes = [
     13%, 17% { transform: translateX(30%); }
     24%, 40% { transform: translateX(50%); }
     47%, 51% { transform: translateX(70%); }
-    58%, 90% { transform: translateX(90%); opacity: 1; }
-    96%, 100% { transform: translateX(90%); opacity: 0; }
+    58%, 80% { transform: translateX(90%); opacity: 1; }
+    84%, 100% { transform: translateX(90%); opacity: 0; }
   }
-  /* tx_03: hold fails, the dot is parked above the rail in red, retried, turns green, rejoins. */
+  /* One payout fails, the dot is parked above the rail in red, retried, turns green, rejoins. */
   @keyframes fail {
     0%, 25% { color: var(--color-accent); transform: none; }
     27%, 35% { color: var(--color-danger); transform: translateY(-18px); }
@@ -330,7 +318,7 @@ const lanes = [
     61%, 100% { transform: none; }
   }
 
-  /* Global timelines (no delay), following the lead dot and tx_03. */
+  /* Global timelines (no delay), following the lead dot and the failing payout. */
   @keyframes fill {
     0%, 6% { transform: scaleX(0); opacity: 1; }
     13%, 17% { transform: scaleX(0.25); }
@@ -351,9 +339,7 @@ const lanes = [
   }
   @keyframes reach-3 {
     0%, 23% { border-color: var(--color-border); color: var(--color-muted); }
-    24%, 33% { border-color: var(--color-accent); color: var(--color-fg); }
-    34%, 44% { border-color: var(--color-danger); color: var(--color-fg); }
-    45%, 96% { border-color: var(--color-accent); color: var(--color-fg); }
+    24%, 96% { border-color: var(--color-accent); color: var(--color-fg); }
     100% { border-color: var(--color-border); color: var(--color-muted); }
   }
   @keyframes reach-4 {
@@ -374,12 +360,6 @@ const lanes = [
   @keyframes check {
     0%, 67% { stroke-dashoffset: 12; }
     71%, 100% { stroke-dashoffset: 0; }
-  }
-  @keyframes tag {
-    0%, 35% { opacity: 0; }
-    36%, 43% { opacity: 1; color: var(--color-danger); }
-    44% { opacity: 1; color: var(--color-accent); }
-    47%, 100% { opacity: 0; color: var(--color-accent); }
   }
   /* Settled counter: a vertical digit strip stepped as each payout lands. */
   @keyframes odo {
