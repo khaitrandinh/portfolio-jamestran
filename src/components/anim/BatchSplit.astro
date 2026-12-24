@@ -1,0 +1,162 @@
+---
+// Batch payout card visual. Pure SVG + CSS keyframes, no JS of its own.
+// The loop only runs while the figure has `is-playing` (toggled by [data-play] in inview.ts).
+// Base (non-animated) styles are the FINAL frame: the batch order wired to its six
+// sub-orders, every sub-order checked, "all done" shown. That frame shows when paused,
+// without JS, and under prefers-reduced-motion.
+//
+// Story (7s loop, global %): the batch order lights up (~4-10%), the wires appear and the
+// six sub-orders fly out of the wire junction into their slots (14-28%), then each sub-order is
+// marked done in turn (34% ... 78%), "all done" shows (~84%), and everything but the batch
+// fades out (90-96%) before the loop restarts.
+const W = 36;
+const GAP = 8;
+const X0 = 16;
+const subs = Array.from({ length: 6 }, (_, i) => {
+  const cx = X0 + W / 2 + i * (W + GAP);
+  return { cx, dx: 144 - cx };
+});
+---
+
+<figure
+  class="batch"
+  data-play
+  role="img"
+  aria-label="Batch payout diagram: one batch order splits into six sub-orders, and each sub-order is marked done in turn"
+>
+  <svg viewBox="0 0 288 162" aria-hidden="true" focusable="false">
+    <g class="wires">
+      <path d={`M144 44V64M${subs[0].cx} 64H${subs[5].cx}`} />
+      {subs.map((s) => <path d={`M${s.cx} 64V88`} />)}
+    </g>
+
+    <rect class="box" x="84" y="12" width="120" height="32" rx="4" />
+    <rect class="box lit batch-lit" x="84" y="12" width="120" height="32" rx="4" />
+    <text class="label" x="144" y="32" text-anchor="middle">batch order</text>
+
+    {subs.map((s, i) => (
+      <g class="sub" style={`--dx:${s.dx}px`}>
+        <rect class="box" x={s.cx - W / 2} y="88" width={W} height={W} rx="4" />
+        <g class={`ok t${i + 1}`}>
+          <rect class="box lit" x={s.cx - W / 2} y="88" width={W} height={W} rx="4" />
+          <path class="tick" d={`M${s.cx - 7} 106.5l4.5 4.5l9.5-9.5`} />
+        </g>
+      </g>
+    ))}
+
+    <text class="caption" x="16" y="152">sub-orders</text>
+    <text class="caption done" x="272" y="152" text-anchor="end">all done</text>
+  </svg>
+</figure>
+
+<style>
+  .batch {
+    --loop: 7s;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+  svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+  .box {
+    fill: var(--color-surface);
+    stroke: var(--color-border);
+    stroke-width: 1;
+  }
+  .lit { fill: none; stroke: var(--color-accent); }
+  .wires path { fill: none; stroke: var(--color-border); stroke-width: 1; }
+  .tick {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  text { font-family: var(--font-mono); font-size: 11px; }
+  .label { fill: var(--color-fg); }
+  .caption { fill: var(--color-muted); }
+  .done { fill: var(--color-accent); }
+
+  .sub,
+  .ok {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* ---------- Animation (only while in view) ---------- */
+  .batch.is-playing .batch-lit { animation: batch-lit var(--loop) var(--ease) infinite; }
+  .batch.is-playing .wires,
+  .batch.is-playing .caption:not(.done) { animation: wires var(--loop) var(--ease) infinite; }
+  .batch.is-playing .sub { animation: emerge var(--loop) var(--ease) infinite; }
+  .batch.is-playing .t1 { animation: tick-1 var(--loop) var(--ease) infinite; }
+  .batch.is-playing .t2 { animation: tick-2 var(--loop) var(--ease) infinite; }
+  .batch.is-playing .t3 { animation: tick-3 var(--loop) var(--ease) infinite; }
+  .batch.is-playing .t4 { animation: tick-4 var(--loop) var(--ease) infinite; }
+  .batch.is-playing .t5 { animation: tick-5 var(--loop) var(--ease) infinite; }
+  .batch.is-playing .t6 { animation: tick-6 var(--loop) var(--ease) infinite; }
+  .batch.is-playing .done { animation: done var(--loop) var(--ease) infinite; }
+
+  @keyframes batch-lit {
+    0%, 4% { opacity: 0; }
+    10%, 90% { opacity: 1; }
+    96%, 100% { opacity: 0; }
+  }
+  @keyframes wires {
+    0%, 14% { opacity: 0; }
+    20%, 90% { opacity: 1; }
+    96%, 100% { opacity: 0; }
+  }
+  /* Sub-orders start shrunk at the wire junction under the batch, then fly down to their slots. */
+  @keyframes emerge {
+    0%, 14% { opacity: 0; transform: translate(var(--dx), -42px) scale(0.3); }
+    17% { opacity: 1; transform: translate(var(--dx), -42px) scale(0.3); }
+    28%, 90% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; transform: none; }
+  }
+  /* One keyframe set per sub-order so every check fades out together at 90-96%. */
+  @keyframes tick-1 {
+    0%, 34% { opacity: 0; transform: scale(0.6); }
+    38%, 90% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes tick-2 {
+    0%, 42% { opacity: 0; transform: scale(0.6); }
+    46%, 90% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes tick-3 {
+    0%, 50% { opacity: 0; transform: scale(0.6); }
+    54%, 90% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes tick-4 {
+    0%, 58% { opacity: 0; transform: scale(0.6); }
+    62%, 90% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes tick-5 {
+    0%, 66% { opacity: 0; transform: scale(0.6); }
+    70%, 90% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes tick-6 {
+    0%, 74% { opacity: 0; transform: scale(0.6); }
+    78%, 90% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes done {
+    0%, 80% { opacity: 0; }
+    84%, 90% { opacity: 1; }
+    96%, 100% { opacity: 0; }
+  }
+
+  /* Reduced motion: no animation at all; the base styles are the final frame. */
+  @media (prefers-reduced-motion: reduce) {
+    .batch *,
+    .batch *::before,
+    .batch *::after {
+      animation: none !important;
+    }
+  }
+</style>

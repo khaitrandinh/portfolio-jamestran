@@ -3,6 +3,8 @@ export interface Project {
   blurb: string;
   tags: string[];
   href?: string;
+  /** Animated diagram shown at the top of the card. */
+  visual?: 'batch' | 'agent' | 'tree';
 }
 
 export interface Job {
@@ -61,18 +63,21 @@ export const projects: Project[] = [
     blurb:
       'Built the batch payout flow end to end at HD Fintech: multi-step wizard, tier-based 2FA approval, per-item wallet hold, and settlement proof PDFs with XLSX import/export.',
     tags: ['Go', 'PostgreSQL', 'Redis', 'Next.js', 'Kubernetes'],
+    visual: 'batch',
   },
   {
     title: 'Nami Sea · GenAI Assistant',
     blurb:
       'Led the move from PoC to production for a RAG assistant with LangGraph multi-agent routing, cutting response latency by over 45% (about 15s to 7–8s) through Redis caching.',
     tags: ['TypeScript', 'NestJS', 'LangGraph', 'Pinecone', 'Redis'],
+    visual: 'agent',
   },
   {
     title: 'Community Partner System',
     blurb:
       'Designed 2-tier and 4-tier referral systems for commission calculation across 200+ partners, with Neo4j hierarchy modeling and Elasticsearch reporting APIs.',
     tags: ['NestJS', 'Neo4j', 'Elasticsearch', 'MongoDB', 'MySQL'],
+    visual: 'tree',
   },
 ];
 

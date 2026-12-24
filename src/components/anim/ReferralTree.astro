@@ -1,0 +1,160 @@
+---
+// Community Partner System card visual: a referral tree with commission flowing up.
+// Pure SVG + CSS keyframes, no JS of its own. The loop only runs while the figure has
+// `is-playing` (toggled by [data-play] in inview.ts).
+// Base (non-animated) styles are the FINAL frame: the full 4-tier tree and the "4-tier"
+// label. That frame shows when paused, without JS, and under prefers-reduced-motion.
+//
+// Story (9s loop, global %): the 2-tier tree (root + tiers 1-2) sends commission pulses up
+// to the root (10-35%), grows tiers 3 and 4 (40-50%, label swaps to 4-tier), sends pulses
+// from the new leaves all the way up (52-87%), then tiers 3-4 fade out (90-96%) so the loop
+// restarts from the 2-tier tree.
+const YS = [14, 42, 70, 98, 126];
+const R = [0, 4, 3.5, 3, 2.5];
+// Full binary tree: 16 leaves on tier 4, each parent centred over its two children.
+const tiers: number[][] = [];
+tiers[4] = Array.from({ length: 16 }, (_, i) => 9 + i * 18);
+for (let t = 3; t >= 0; t--) {
+  tiers[t] = tiers[t + 1].filter((_, i) => i % 2 === 0).map((x, i) => (x + tiers[t + 1][2 * i + 1]) / 2);
+}
+const edges = (t: number) =>
+  tiers[t].map((x, i) => `M${tiers[t - 1][Math.floor(i / 2)]} ${YS[t - 1]}L${x} ${YS[t]}`).join('');
+// Path of node i on tier t up to the root, as CSS custom properties --x0/--y0 ... --xN/--yN.
+const pathVars = (t: number, i: number) => {
+  const parts: string[] = [];
+  for (let k = 0; k <= t; k++) {
+    const idx = i >> k;
+    parts.push(`--x${k}:${tiers[t - k][idx]}px;--y${k}:${YS[t - k]}px`);
+  }
+  return parts.join(';');
+};
+const pulses2 = [0, 1, 2, 3].map((i, n) => ({ style: `${pathVars(2, i)};--d:${n * 0.15}s` }));
+const pulses4 = [0, 3, 6, 9, 12, 15].map((i, n) => ({ style: `${pathVars(4, i)};--d:${n * 0.2}s` }));
+---
+
+<figure
+  class="tree"
+  data-play
+  role="img"
+  aria-label="Referral tree diagram: a 2-tier partner tree grows into a 4-tier tree across 200+ partners, with commission pulses flowing up from the leaves to the root"
+>
+  <svg viewBox="0 0 288 162" aria-hidden="true" focusable="false">
+    <path class="edge" d={edges(1) + edges(2)} />
+    <g class="t4">
+      <path class="edge" d={edges(4)} />
+      {tiers[4].map((x) => <circle class="node" cx={x} cy={YS[4]} r={R[4]} />)}
+    </g>
+    <g class="t3">
+      <path class="edge" d={edges(3)} />
+      {tiers[3].map((x) => <circle class="node" cx={x} cy={YS[3]} r={R[3]} />)}
+    </g>
+    {[1, 2].map((t) => tiers[t].map((x) => <circle class="node" cx={x} cy={YS[t]} r={R[t]} />))}
+
+    <rect class="root-hit" x="136" y="6" width="16" height="16" rx="4" />
+    <rect class="root" x="139" y="9" width="10" height="10" rx="2" />
+
+    {pulses2.map((p) => <circle class="pulse up2" r="2.5" style={p.style} />)}
+    {pulses4.map((p) => <circle class="pulse up4" r="2.5" style={p.style} />)}
+
+    <text class="tier two" x="6" y="152">2-tier</text>
+    <text class="tier four" x="6" y="152">4-tier</text>
+    <text class="muted" x="282" y="152" text-anchor="end">200+ partners</text>
+  </svg>
+</figure>
+
+<style>
+  .tree {
+    --loop: 9s;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+  svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+  .edge { fill: none; stroke: var(--color-border); stroke-width: 1; }
+  .node { fill: var(--color-surface); stroke: var(--color-muted); stroke-width: 1; }
+  .root { fill: var(--color-accent); }
+  .root-hit { fill: none; stroke: var(--color-accent); stroke-width: 1; }
+  .pulse { fill: var(--color-accent); }
+  text { font-family: var(--font-mono); font-size: 11px; }
+  .tier { fill: var(--color-accent); }
+  .muted { fill: var(--color-muted); }
+
+  /* Final frame: full tree, 4-tier label, no pulses in flight. */
+  .two,
+  .pulse { opacity: 0; }
+
+  .root-hit {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* ---------- Animation (only while in view) ---------- */
+  .tree.is-playing .t3 { animation: grow-3 var(--loop) var(--ease) infinite; }
+  .tree.is-playing .t4 { animation: grow-4 var(--loop) var(--ease) infinite; }
+  .tree.is-playing .two { animation: two var(--loop) linear infinite; }
+  .tree.is-playing .four { animation: four var(--loop) linear infinite; }
+  .tree.is-playing .up2 { animation: up2 var(--loop) linear var(--d) infinite backwards; }
+  .tree.is-playing .up4 { animation: up4 var(--loop) linear var(--d) infinite backwards; }
+  .tree.is-playing .root-hit { animation: root-hit var(--loop) var(--ease) infinite; }
+
+  @keyframes grow-3 {
+    0%, 40% { opacity: 0; transform: translateY(-6px); }
+    45%, 90% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes grow-4 {
+    0%, 45% { opacity: 0; transform: translateY(-6px); }
+    50%, 90% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes two {
+    0%, 44% { opacity: 1; }
+    46%, 95% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes four {
+    0%, 45% { opacity: 0; }
+    47%, 90% { opacity: 1; }
+    95%, 100% { opacity: 0; }
+  }
+  /* Local timelines, shifted by --d (max 0.45s / 1s): every pulse has landed and faded
+     well before 90%, so nothing is still in flight when the loop wraps. */
+  @keyframes up2 {
+    0%, 10% { opacity: 0; transform: translate(var(--x0), var(--y0)); }
+    12% { opacity: 1; transform: translate(var(--x0), var(--y0)); }
+    20% { transform: translate(var(--x1), var(--y1)); }
+    28% { opacity: 1; transform: translate(var(--x2), var(--y2)); }
+    30%, 100% { opacity: 0; transform: translate(var(--x2), var(--y2)); }
+  }
+  @keyframes up4 {
+    0%, 52% { opacity: 0; transform: translate(var(--x0), var(--y0)); }
+    54% { opacity: 1; transform: translate(var(--x0), var(--y0)); }
+    59% { transform: translate(var(--x1), var(--y1)); }
+    64% { transform: translate(var(--x2), var(--y2)); }
+    69% { transform: translate(var(--x3), var(--y3)); }
+    74% { opacity: 1; transform: translate(var(--x4), var(--y4)); }
+    76%, 100% { opacity: 0; transform: translate(var(--x4), var(--y4)); }
+  }
+  /* The root acknowledges incoming commission while pulses arrive. */
+  @keyframes root-hit {
+    0%, 27% { opacity: 0; transform: scale(0.8); }
+    30% { opacity: 1; transform: scale(1.2); }
+    36%, 73% { opacity: 0; transform: scale(0.8); }
+    76% { opacity: 1; transform: scale(1.2); }
+    80% { opacity: 0.6; transform: scale(1); }
+    84% { opacity: 1; transform: scale(1.2); }
+    90% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; transform: scale(0.8); }
+  }
+
+  /* Reduced motion: no animation at all; the base styles are the final frame. */
+  @media (prefers-reduced-motion: reduce) {
+    .tree *,
+    .tree *::before,
+    .tree *::after {
+      animation: none !important;
+    }
+  }
+</style>

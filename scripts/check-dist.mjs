@@ -219,6 +219,51 @@ if (!existsSync(sg)) {
   }
 }
 
+// Project card visuals: each of the 3 cards has a .visual frame holding a <figure role="img">
+// with a distinct, non-empty aria-label; the frame has aspect-ratio 16/9 in the built CSS;
+// the only figures shown as text inside a visual are the ones from the CV.
+{
+  const cards = [...html.matchAll(/<article[^>]*\bdata-project\b[^>]*>([\s\S]*?)<\/article>/g)].map((m) => m[1]);
+  if (cards.length !== 3) errors.push(`dist/index.html: expected 3 <article data-project>, found ${cards.length}`);
+  const labels = [];
+  const ALLOWED = new Set(['15s', '7–8s', '200+', '2-tier', '4-tier']);
+  cards.forEach((card, n) => {
+    const at = card.search(/<div[^>]*class="[^"]*\bvisual\b[^"]*"/);
+    if (at === -1) { errors.push(`project card #${n + 1}: missing .visual frame`); return; }
+    const fig = card.slice(at).match(/<figure([^>]*)>([\s\S]*?)<\/figure>/);
+    if (!fig) { errors.push(`project card #${n + 1}: .visual has no <figure>`); return; }
+    const attrs = fig[1];
+    if (!/\brole="img"/.test(attrs)) errors.push(`project card #${n + 1}: visual <figure> lacks role="img"`);
+    if (!/\bdata-play\b/.test(attrs)) errors.push(`project card #${n + 1}: visual <figure> lacks data-play`);
+    const label = (attrs.match(/\baria-label="([^"]*)"/) || [, ''])[1].trim();
+    if (!label) errors.push(`project card #${n + 1}: visual <figure> has empty aria-label`);
+    labels.push(label);
+    const inner = fig[2];
+    // Every direct child of the figure must be aria-hidden.
+    let depth = 0;
+    let direct = 0;
+    for (const t of inner.matchAll(/<(\/?)([a-zA-Z][\w-]*)([^>]*?)(\/?)>/g)) {
+      const [, close, , rest, self] = t;
+      if (close) { depth--; continue; }
+      if (depth === 0) {
+        direct++;
+        if (!/aria-hidden="true"/.test(rest)) errors.push(`project card #${n + 1}: visual child <${t[2]}> lacks aria-hidden="true"`);
+      }
+      if (!self) depth++;
+    }
+    if (!direct) errors.push(`project card #${n + 1}: visual <figure> is empty`);
+    const text = inner.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]*>/g, ' ').replace(/&ndash;/g, '–').replace(/&amp;/g, '&');
+    for (const tok of text.match(/\S*\d\S*/g) || []) {
+      if (!ALLOWED.has(tok)) errors.push(`project card #${n + 1}: visual shows figure "${tok}" not in the CV whitelist`);
+    }
+  });
+  if (labels.length === 3 && new Set(labels).size !== 3) errors.push('project card visuals: aria-labels are not distinct');
+  let cssAll = '';
+  if (existsSync(astroDir)) for (const f of readdirSync(astroDir).filter((n) => n.endsWith('.css'))) cssAll += readFileSync(join(astroDir, f), 'utf8');
+  for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) cssAll += m[1];
+  if (!/\.visual[^{}]*\{[^{}]*aspect-ratio:16\/9/.test(cssAll.replace(/\s+/g, ''))) errors.push('built CSS: .visual frame lacks aspect-ratio: 16/9');
+}
+
 if (errors.length) {
   console.error('FAIL:\n' + errors.map((e) => ' - ' + e).join('\n'));
   process.exit(1);
