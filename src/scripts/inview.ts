@@ -16,9 +16,22 @@ function runCountUp(el: HTMLElement): void {
   requestAnimationFrame(tick);
 }
 
+function revealAll(root: ParentNode): void {
+  root.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-revealed'));
+}
+
 export function initInView(root: ParentNode = document): void {
+  document.documentElement.setAttribute('data-inview', '');
+  try {
+    setup(root);
+  } catch {
+    revealAll(root);
+  }
+}
+
+function setup(root: ParentNode): void {
   if (typeof IntersectionObserver === 'undefined') {
-    root.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-revealed'));
+    revealAll(root);
     return;
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -51,7 +64,7 @@ export function initInView(root: ParentNode = document): void {
         if (el.hasAttribute('data-countup') && !reduced) runCountUp(el);
       }
     },
-    { threshold: 0.15 },
+    { threshold: 0, rootMargin: '0px 0px -10% 0px' },
   );
   root.querySelectorAll('[data-reveal], [data-countup]').forEach((el) => once.observe(el));
 

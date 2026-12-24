@@ -131,6 +131,11 @@ if (existsSync(astroDir)) {
   for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) jsGz += gzipSync(Buffer.from(m[1])).length;
   for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) cssAll += m[1];
   if (!cssAll.includes('.is-revealed')) errors.push('built CSS: missing .is-revealed');
+  // Reveal robustness: no ratio threshold on whole (possibly tall) sections, and a failsafe exists.
+  const allInline = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
+  if (/is-revealed[\s\S]{0,300}?threshold:\s*0?\.\d*[1-9]/.test(allInline)) errors.push('reveal observer uses a ratio threshold > 0 (tall sections may never reveal)');
+  if (!/setTimeout/.test(inline.join('\n')) || !inline.join('\n').includes('is-revealed')) errors.push('inline <head> script lacks reveal failsafe timer');
+  if (!/catch/.test(allInline.slice(allInline.indexOf('is-revealed') - 1500))) errors.push('initInView lacks try/catch failsafe');
   console.log(`client JS gzip total: ${jsGz} bytes (budget 10240)`);
   if (jsGz >= 10240) errors.push(`client JS gzip ${jsGz} >= 10240 bytes`);
 }

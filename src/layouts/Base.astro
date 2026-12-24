@@ -18,7 +18,7 @@ const { title, description = 'Portfolio của James Tran.' } = Astro.props;
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0b0d10" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>var d=document.documentElement;d.classList.add('js');setTimeout(function(){if(!d.hasAttribute('data-inview'))document.querySelectorAll('[data-reveal]').forEach(function(e){e.classList.add('is-revealed')})},3000);</script>
     <title>{title}</title>
   </head>
   <body>
