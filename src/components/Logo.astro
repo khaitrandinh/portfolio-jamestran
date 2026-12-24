@@ -1,0 +1,15 @@
+---
+interface Props {
+  size?: number;
+}
+const { size = 28 } = Astro.props;
+---
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width={size} height={size} aria-hidden="true" focusable="false">
+  <g fill="currentColor">
+    <path d="M220 180 L590 180 L530 255 L220 255 L170 255 Z"></path>
+    <path d="M390 255 L470 255 L470 640 L390 700 Z"></path>
+    <path d="M365 278 L365 500 C365 585 320 635 235 635 L120 635 L175 575 L235 575 C272 575 300 548 300 500 L300 355 Z"></path>
+  </g>
+  <path d="M610 180 L720 180 L665 255 L555 255 Z" fill="#1677FF"></path>
+</svg>

@@ -17,7 +17,9 @@ const { title, description = 'Portfolio of James Tran.' } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0b0d10" />
-    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="alternate icon" href={url('/favicon.ico')} />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
     <script is:inline>var d=document.documentElement;d.classList.add('js');setTimeout(function(){if(!d.hasAttribute('data-inview'))document.querySelectorAll('[data-reveal]').forEach(function(e){e.classList.add('is-revealed')})},3000);</script>
     <title>{title}</title>
   </head>

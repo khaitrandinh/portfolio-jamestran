@@ -1,6 +1,7 @@
 ---
 import { url } from '../lib/url';
 import { site } from '../data/site';
+import Logo from './Logo.astro';
 
 const items = [
   { id: 'projects', label: 'Projects' },
@@ -12,7 +13,7 @@ const items = [
 
 <header class="nav">
   <div class="inner">
-    <a class="logo" href={url('/')}>{site.name}</a>
+    <a class="logo" href={url('/')}><Logo size={20} />{site.name}</a>
     <nav aria-label="Main">
       <ul>
         {items.map((i) => <li><a href={`#${i.id}`}>{i.label}</a></li>)}
@@ -43,11 +44,14 @@ const items = [
     .inner { padding-inline: 24px; }
   }
   .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-fg);
     font-family: var(--font-mono);
     font-size: var(--text-14);
     font-weight: 500;
     text-decoration: none;
-    color: var(--color-accent);
     border-radius: var(--radius-sm);
   }
   ul {

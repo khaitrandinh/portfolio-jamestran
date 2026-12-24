@@ -160,6 +160,25 @@ if (!existsSync(sg)) {
   }
 }
 
+// Logo and icons.
+{
+  const head = (html.match(/<head[^>]*>([\s\S]*?)<\/head>/) || [, ''])[1];
+  const P = BASE + '/';
+  for (const [rel, file] of [['icon', 'favicon.svg'], ['alternate icon', 'favicon.ico'], ['apple-touch-icon', 'apple-touch-icon.png']]) {
+    const re = new RegExp(`<link[^>]*rel="${rel}"[^>]*href="${P}${file.replace('.', '\\.')}"|<link[^>]*href="${P}${file.replace('.', '\\.')}"[^>]*rel="${rel}"`);
+    if (!re.test(head)) errors.push(`dist/index.html: <head> missing ${rel} link to ${P}${file}`);
+    if (!existsSync(join('dist', file))) errors.push(`dist/${file} not found`);
+  }
+  if (existsSync('dist/favicon.svg')) {
+    const fv = readFileSync('dist/favicon.svg', 'utf8');
+    if (!fv.includes('#0F2238') || !fv.includes('#1677FF')) errors.push('dist/favicon.svg: missing brand colours');
+    if (/<script/i.test(fv)) errors.push('dist/favicon.svg: contains <script');
+  }
+  const logoLink = (html.match(/<a[^>]*class="[^"]*\blogo\b[^"]*"[^>]*>([\s\S]*?)<\/a>/) || [, ''])[1];
+  if (!/<svg[^>]*aria-hidden="true"/.test(logoLink) || !logoLink.includes('fill="currentColor"')) errors.push('dist/index.html: nav logo link lacks inline svg with aria-hidden and fill="currentColor"');
+  if (html.includes('<title>JamesTran JT Monogram Logo</title>')) errors.push('dist/index.html: logo <title> copied into page');
+}
+
 if (errors.length) {
   console.error('FAIL:\n' + errors.map((e) => ' - ' + e).join('\n'));
   process.exit(1);
