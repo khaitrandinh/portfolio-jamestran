@@ -2,23 +2,56 @@
 import Button from './Button.astro';
 import EmailLink from './EmailLink.astro';
 import Container from './Container.astro';
+import PayoutFlow from './anim/PayoutFlow.astro';
 import { site } from '../data/site';
+import { url } from '../lib/url';
 ---
 
 <section class="hero">
   <Container>
-    <p class="role">{site.role}</p>
-    <h1>{site.name}<span class="caret" aria-hidden="true"></span></h1>
-    <p class="tagline">{site.tagline}</p>
-    <div class="actions">
-      <Button href="#projects">View projects</Button>
-      <EmailLink variant="ghost">Send email</EmailLink>
+    <div class="top">
+      <div class="intro">
+        <p class="role">{site.role}</p>
+        <h1>{site.name}<span class="caret" aria-hidden="true"></span></h1>
+        <p class="tagline">{site.tagline}</p>
+        <div class="actions">
+          <Button href="#projects">View projects</Button>
+          <EmailLink variant="ghost">Send email</EmailLink>
+        </div>
+      </div>
+      <img
+        class="portrait"
+        src={url('/portrait.webp')}
+        alt="Portrait of James Tran"
+        width="320"
+        height="320"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+    <div class="flow-wrap">
+      <PayoutFlow />
     </div>
   </Container>
 </section>
 
 <style>
   .hero { padding-block: 64px; }
+  /* Mobile: small portrait above the name; desktop: text left, portrait right. */
+  .top { display: flex; flex-direction: column; }
+  .intro { min-width: 0; }
+  .portrait {
+    order: -1;
+    display: block;
+    width: 96px;
+    height: 96px;
+    margin-bottom: 24px;
+    object-fit: cover;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+  .flow-wrap { margin-top: 48px; }
   .role {
     margin: 0 0 16px;
     font-family: var(--font-mono);
@@ -56,5 +89,17 @@ import { site } from '../data/site';
   }
   @media (min-width: 640px) {
     .hero { padding-block: 96px; }
+    .top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 32px;
+    }
+    .portrait { order: 0; width: 160px; height: 160px; margin: 0; }
+    .flow-wrap { margin-top: 64px; }
+  }
+  @media (min-width: 1024px) {
+    .top { gap: 64px; }
+    .portrait { width: 320px; height: 320px; }
   }
 </style>

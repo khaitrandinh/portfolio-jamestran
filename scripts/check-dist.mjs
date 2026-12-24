@@ -179,6 +179,30 @@ if (!existsSync(sg)) {
   if (html.includes('<title>JamesTran JT Monogram Logo</title>')) errors.push('dist/index.html: logo <title> copied into page');
 }
 
+// Hero portrait and PayoutFlow animation.
+{
+  const img = (html.match(/<img[^>]*alt="Portrait of James Tran"[^>]*>/) || [''])[0];
+  if (!img) errors.push('dist/index.html: missing <img alt="Portrait of James Tran">');
+  else {
+    for (const attr of ['width="320"', 'height="320"', 'fetchpriority="high"']) {
+      if (!img.includes(attr)) errors.push(`dist/index.html: portrait <img> missing ${attr}`);
+    }
+    if (/loading="lazy"/.test(img)) errors.push('dist/index.html: portrait <img> must not be loading="lazy"');
+    const src = (img.match(/\bsrc="([^"]*)"/) || [, ''])[1];
+    if (!src.startsWith(`${BASE}/portrait.webp`)) errors.push(`dist/index.html: portrait src "${src}" does not start with ${BASE}/portrait.webp`);
+  }
+  if (!existsSync('dist/portrait.webp')) errors.push('dist/portrait.webp not found');
+  if (!/<figure[^>]*role="img"[^>]*aria-label="[^"]*payout[^"]*"|<figure[^>]*aria-label="[^"]*payout[^"]*"[^>]*role="img"/i.test(html)) {
+    errors.push('dist/index.html: missing <figure role="img"> with payout aria-label');
+  }
+  let pos = -1;
+  for (const label of ['Batch', '2FA', 'Hold wallet', 'Split sub-orders', 'Settlement']) {
+    const at = html.indexOf(`>${label}<`, pos + 1);
+    if (at === -1) { errors.push(`dist/index.html: PayoutFlow step "${label}" missing or out of order`); break; }
+    pos = at;
+  }
+}
+
 if (errors.length) {
   console.error('FAIL:\n' + errors.map((e) => ' - ' + e).join('\n'));
   process.exit(1);

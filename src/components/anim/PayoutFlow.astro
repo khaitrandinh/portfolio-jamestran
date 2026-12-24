@@ -1,0 +1,418 @@
+---
+// Payout pipeline diagram for the hero. Pure HTML/SVG + CSS keyframes, no JS of its own.
+// The loop only runs while the figure has `is-playing` (toggled by [data-play] in inview.ts).
+// Every base (non-animated) style below is the FINAL frame: all steps reached, the dots
+// settled at the last step, the check drawn. That frame shows when paused, without JS,
+// and under prefers-reduced-motion.
+//
+// Story (8s loop, global %): four payouts leave Batch, pass 2FA, Hold wallet and Split
+// sub-orders (each dot splits into two sub-order dots) and merge at Settlement. tx_03
+// fails its wallet hold (~34%), is parked above the rail in danger red, auto-retries,
+// turns green (~45%) and rejoins; Settlement shows a check once all four land (~66%).
+const steps = ['Batch', '2FA', 'Hold wallet', 'Split sub-orders', 'Settlement'];
+const lanes = [
+  { id: 'tx_01', delay: '0s' },
+  { id: 'tx_02', delay: '0.32s' },
+  { id: 'tx_03', delay: '0.64s', fail: true },
+  { id: 'tx_04', delay: '0.96s' },
+];
+---
+
+<figure
+  class="flow"
+  data-play
+  role="img"
+  aria-label="Payout flow diagram: batch, 2FA approval, wallet hold, split into sub-orders, settlement, with automatic retry on failure"
+>
+  <div class="bar" aria-hidden="true">
+    <span class="title"><span class="tick"></span>payouts / run 2412</span>
+    <span class="count">
+      settled <span class="odo"><span class="strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></span></span>/4
+    </span>
+  </div>
+
+  <div class="stage" aria-hidden="true">
+    <span class="rail"></span>
+    <span class="fill"></span>
+    <ol class="steps">
+      {steps.map((name, i) => (
+        <li class={`step s${i + 1}`} style={`--x:${10 + i * 20}%`}>
+          <span class="node">
+            {i === steps.length - 1 && (
+              <svg viewBox="0 0 16 16" width="16" height="16" focusable="false">
+                <path d="M4.5 8.5l2.25 2.25L11.5 6" />
+              </svg>
+            )}
+          </span>
+          {i === 2 && <span class="tag">retry 1/3</span>}
+          <span class="label"><span class="n">{`0${i + 1}`}</span> <span class="name">{name}</span></span>
+        </li>
+      ))}
+    </ol>
+    {lanes.map((l) => (
+      <span class:list={['lane', { fail: l.fail }]} style={`--delay:${l.delay}`}>
+        <span class="dot"></span>
+      </span>
+    ))}
+  </div>
+
+  <div class="log" aria-hidden="true">
+    <span class="msg m1">&gt; processing batch 2412 &middot; 4 payouts</span>
+    <span class="msg m2">&gt; tx_03 hold failed &middot; auto-retry 1/3</span>
+    <span class="msg m3">&gt; 4/4 settled &middot; proof stored</span>
+  </div>
+</figure>
+
+<style>
+  .flow {
+    --loop: 8s;
+    --node: 16px;
+    --dot: 8px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: var(--text-12);
+    line-height: 16px;
+    color: var(--color-muted);
+  }
+
+  /* Header and footer strips. */
+  .bar,
+  .log {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 36px;
+    padding-inline: 16px;
+    flex: none;
+  }
+  .bar {
+    justify-content: space-between;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .log { border-top: 1px solid var(--color-border); position: relative; }
+  .title { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .tick {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    border: 1px solid var(--color-accent);
+  }
+  .count { white-space: nowrap; }
+  .odo {
+    display: inline-block;
+    height: 16px;
+    overflow: hidden;
+    vertical-align: top;
+    color: var(--color-fg);
+  }
+  .strip { display: flex; flex-direction: column; transform: translateY(-64px); }
+  .strip > span { height: 16px; }
+
+  .msg {
+    position: absolute;
+    inset-inline: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+  }
+  .m2 { color: var(--color-danger); }
+  .m3 { color: var(--color-accent); opacity: 1; }
+
+  /* Stage: rail, nodes, labels and the moving dots all share one coordinate box. */
+  .stage {
+    position: relative;
+    flex: 1;
+    margin-inline: 16px;
+  }
+  .rail,
+  .fill {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: 50%;
+    height: 1px;
+    background: var(--color-border);
+  }
+  .fill {
+    background: var(--color-accent);
+    transform-origin: left center;
+  }
+  .steps { margin: 0; padding: 0; list-style: none; }
+  .step {
+    position: absolute;
+    top: 50%;
+    left: var(--x);
+    width: 0;
+    height: 0;
+    /* Final state: reached. border-color drives the node, color drives the label. */
+    border-color: var(--color-accent);
+    color: var(--color-fg);
+  }
+  .node {
+    position: absolute;
+    left: calc(var(--node) / -2);
+    top: calc(var(--node) / -2);
+    width: var(--node);
+    height: var(--node);
+    box-sizing: border-box;
+    border: 1px solid;
+    border-color: inherit;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+  }
+  .s5 .node { background: var(--color-accent); }
+  /* The check sits above the dot lanes so settled dots never cover it. */
+  .node svg {
+    position: absolute;
+    inset: -1px;
+    z-index: 1;
+    display: block;
+    width: var(--node);
+    height: var(--node);
+  }
+  .node path {
+    fill: none;
+    stroke: var(--color-bg);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 12;
+    stroke-dashoffset: 0;
+  }
+  .label {
+    position: absolute;
+    top: 16px;
+    left: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  /* Narrow widths: alternate labels above/below so neighbours never collide. */
+  .s2 .label,
+  .s4 .label { top: auto; bottom: 28px; }
+  /* Below 640px: keep "Split sub-orders" clear of the parked tx_03 dot over Hold wallet. */
+  .s4 .label { transform: translateX(-40%); }
+  .n { display: none; color: var(--color-muted); }
+  .tag {
+    position: absolute;
+    left: 0;
+    bottom: 32px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    color: var(--color-danger);
+    opacity: 0;
+    /* Too tight beside the above-row labels on phones; the log line carries the retry text. */
+    visibility: hidden;
+  }
+
+  .lane {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 0;
+    transform: translateX(90%);
+  }
+  .dot {
+    position: absolute;
+    left: calc(var(--dot) / -2);
+    top: calc(var(--dot) / -2);
+    width: var(--dot);
+    height: var(--dot);
+    color: var(--color-accent);
+  }
+  .dot::before,
+  .dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .dot::before { --dy: -1; }
+  .dot::after { --dy: 1; }
+
+  @media (min-width: 640px) {
+    .flow { aspect-ratio: 16 / 6; }
+    .stage { margin-inline: 24px; }
+    .bar, .log { padding-inline: 24px; }
+    .msg { inset-inline: 24px; }
+    .n { display: inline; }
+    .tag { visibility: visible; }
+    .s2 .label,
+    .s4 .label { bottom: 16px; }
+    .s4 .label { transform: translateX(-50%); }
+  }
+  @media (min-width: 1024px) {
+    .flow { aspect-ratio: 4 / 1; }
+    .label { top: 20px; font-size: var(--text-14); }
+    .s2 .label,
+    .s4 .label { top: 20px; bottom: auto; }
+  }
+
+  /* ---------- Animation (only while in view) ---------- */
+  .flow.is-playing .lane {
+    animation: tx var(--loop) var(--ease) var(--delay) infinite backwards;
+  }
+  .flow.is-playing .lane.fail {
+    animation-name: tx-fail;
+  }
+  .flow.is-playing .lane.fail .dot {
+    animation: fail var(--loop) var(--ease) var(--delay) infinite backwards;
+  }
+  .flow.is-playing .dot::before,
+  .flow.is-playing .dot::after {
+    animation: split var(--loop) var(--ease) var(--delay) infinite backwards;
+  }
+  .flow.is-playing .fail .dot::before,
+  .flow.is-playing .fail .dot::after {
+    animation-name: split-late;
+  }
+  .flow.is-playing .fill { animation: fill var(--loop) var(--ease) infinite; }
+  .flow.is-playing .s1 { animation: reach-1 var(--loop) linear infinite; }
+  .flow.is-playing .s2 { animation: reach-2 var(--loop) linear infinite; }
+  .flow.is-playing .s3 { animation: reach-3 var(--loop) linear infinite; }
+  .flow.is-playing .s4 { animation: reach-4 var(--loop) linear infinite; }
+  .flow.is-playing .s5 { animation: reach-5 var(--loop) linear infinite; }
+  .flow.is-playing .s5 .node { animation: settle var(--loop) linear infinite; }
+  .flow.is-playing .s5 path { animation: check var(--loop) var(--ease) infinite; }
+  .flow.is-playing .tag { animation: tag var(--loop) linear infinite; }
+  .flow.is-playing .strip { animation: odo var(--loop) steps(1, end) infinite; }
+  .flow.is-playing .m1 { animation: m1 var(--loop) linear infinite; }
+  .flow.is-playing .m2 { animation: m2 var(--loop) linear infinite; }
+  .flow.is-playing .m3 { animation: m3 var(--loop) linear infinite; }
+
+  /* Lane timelines are local (each lane is shifted by --delay). Move, dwell, move. */
+  @keyframes tx {
+    0% { transform: translateX(10%); opacity: 0; }
+    3% { transform: translateX(10%); opacity: 1; }
+    6% { transform: translateX(10%); }
+    13%, 17% { transform: translateX(30%); }
+    24%, 28% { transform: translateX(50%); }
+    35%, 39% { transform: translateX(70%); }
+    46%, 90% { transform: translateX(90%); opacity: 1; }
+    96%, 100% { transform: translateX(90%); opacity: 0; }
+  }
+  @keyframes tx-fail {
+    0% { transform: translateX(10%); opacity: 0; }
+    3% { transform: translateX(10%); opacity: 1; }
+    6% { transform: translateX(10%); }
+    13%, 17% { transform: translateX(30%); }
+    24%, 40% { transform: translateX(50%); }
+    47%, 51% { transform: translateX(70%); }
+    58%, 90% { transform: translateX(90%); opacity: 1; }
+    96%, 100% { transform: translateX(90%); opacity: 0; }
+  }
+  /* tx_03: hold fails, the dot is parked above the rail in red, retried, turns green, rejoins. */
+  @keyframes fail {
+    0%, 25% { color: var(--color-accent); transform: none; }
+    27%, 35% { color: var(--color-danger); transform: translateY(-18px); }
+    37% { color: var(--color-accent); transform: translateY(-18px); }
+    39%, 100% { color: var(--color-accent); transform: none; }
+  }
+  /* Split sub-orders: each payout becomes two sub-order dots, merged again at settlement. */
+  @keyframes split {
+    0%, 35% { transform: none; }
+    38%, 46% { transform: translateY(calc(var(--dy) * 5px)) scale(0.7); }
+    49%, 100% { transform: none; }
+  }
+  @keyframes split-late {
+    0%, 47% { transform: none; }
+    50%, 58% { transform: translateY(calc(var(--dy) * 5px)) scale(0.7); }
+    61%, 100% { transform: none; }
+  }
+
+  /* Global timelines (no delay), following the lead dot and tx_03. */
+  @keyframes fill {
+    0%, 6% { transform: scaleX(0); opacity: 1; }
+    13%, 17% { transform: scaleX(0.25); }
+    24%, 28% { transform: scaleX(0.5); }
+    35%, 39% { transform: scaleX(0.75); }
+    46%, 96% { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(1); opacity: 0; }
+  }
+  @keyframes reach-1 {
+    0%, 2% { border-color: var(--color-border); color: var(--color-muted); }
+    3%, 96% { border-color: var(--color-accent); color: var(--color-fg); }
+    100% { border-color: var(--color-border); color: var(--color-muted); }
+  }
+  @keyframes reach-2 {
+    0%, 12% { border-color: var(--color-border); color: var(--color-muted); }
+    13%, 96% { border-color: var(--color-accent); color: var(--color-fg); }
+    100% { border-color: var(--color-border); color: var(--color-muted); }
+  }
+  @keyframes reach-3 {
+    0%, 23% { border-color: var(--color-border); color: var(--color-muted); }
+    24%, 33% { border-color: var(--color-accent); color: var(--color-fg); }
+    34%, 44% { border-color: var(--color-danger); color: var(--color-fg); }
+    45%, 96% { border-color: var(--color-accent); color: var(--color-fg); }
+    100% { border-color: var(--color-border); color: var(--color-muted); }
+  }
+  @keyframes reach-4 {
+    0%, 34% { border-color: var(--color-border); color: var(--color-muted); }
+    35%, 96% { border-color: var(--color-accent); color: var(--color-fg); }
+    100% { border-color: var(--color-border); color: var(--color-muted); }
+  }
+  @keyframes reach-5 {
+    0%, 45% { border-color: var(--color-border); color: var(--color-muted); }
+    46%, 96% { border-color: var(--color-accent); color: var(--color-fg); }
+    100% { border-color: var(--color-border); color: var(--color-muted); }
+  }
+  @keyframes settle {
+    0%, 66% { background-color: var(--color-surface); }
+    67%, 96% { background-color: var(--color-accent); }
+    100% { background-color: var(--color-surface); }
+  }
+  @keyframes check {
+    0%, 67% { stroke-dashoffset: 12; }
+    71%, 100% { stroke-dashoffset: 0; }
+  }
+  @keyframes tag {
+    0%, 35% { opacity: 0; }
+    36%, 43% { opacity: 1; color: var(--color-danger); }
+    44% { opacity: 1; color: var(--color-accent); }
+    47%, 100% { opacity: 0; color: var(--color-accent); }
+  }
+  /* Settled counter: a vertical digit strip stepped as each payout lands. */
+  @keyframes odo {
+    0% { transform: translateY(0); }
+    46% { transform: translateY(-16px); }
+    50% { transform: translateY(-32px); }
+    58% { transform: translateY(-48px); }
+    66%, 96% { transform: translateY(-64px); }
+    100% { transform: translateY(0); }
+  }
+  @keyframes m1 {
+    0%, 33% { opacity: 1; }
+    34%, 45% { opacity: 0; }
+    46%, 65% { opacity: 1; }
+    66%, 100% { opacity: 0; }
+  }
+  @keyframes m2 {
+    0%, 33% { opacity: 0; }
+    34%, 45% { opacity: 1; }
+    46%, 100% { opacity: 0; }
+  }
+  @keyframes m3 {
+    0%, 66% { opacity: 0; }
+    67%, 96% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* Reduced motion: no animation at all; the base styles are the final frame. */
+  @media (prefers-reduced-motion: reduce) {
+    .flow *,
+    .flow *::before,
+    .flow *::after {
+      animation: none !important;
+    }
+  }
+</style>
