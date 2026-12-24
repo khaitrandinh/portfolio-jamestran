@@ -3,6 +3,9 @@
 ## Intent
 Làm trang portfolio sống động hơn bằng animation bám đúng các dự án James đã làm (payout, referral, multi-agent AI, số liệu tối ưu). Người xem (recruiter, client) nhìn là hiểu James làm gì, trong vài giây.
 
+## Language
+Nội dung site bằng tiếng Anh (theo yêu cầu James): chữ hiển thị, `aria-label`, `alt`, title, meta, `<html lang="en">`. Tài liệu nội bộ (spec, plan, README) giữ tiếng Việt.
+
 ## Goals
 - 5 animation gắn với dự án thật + hiệu ứng reveal khi cuộn + nav báo section đang xem.
 - Nhẹ: không thêm thư viện, SVG + CSS + một ít TypeScript.
@@ -11,7 +14,7 @@ Làm trang portfolio sống động hơn bằng animation bám đúng các dự 
 
 ## Ảnh chân dung (bổ sung theo yêu cầu James)
 - Dùng `public/portrait.webp` (crop vuông 640px từ ảnh người dùng, đã bỏ metadata).
-- Đặt trong Hero, hình tròn hoặc bo 8px, viền mảnh accent, `alt="Chân dung James Tran"`, `width`/`height` cố định để không nhảy layout, `loading="eager"`, `fetchpriority="high"` (đây là ảnh LCP của trang).
+- Đặt trong Hero, hình tròn hoặc bo 8px, viền mảnh accent, `alt="Portrait of James Tran"`, `width`/`height` cố định để không nhảy layout, `loading="eager"`, `fetchpriority="high"` (đây là ảnh LCP của trang).
 - Desktop: cạnh khối chữ, PayoutFlow nằm dưới hàng chữ+ảnh; mobile: ảnh nhỏ phía trên tên.
 
 ## Non-goals
@@ -23,14 +26,14 @@ Hiệu ứng gây rối khi đọc nội dung; làm tụt hiệu năng hoặc g�
 ## Constraints
 - Giữ nguyên design system (token, màu nền `#0b0d10`, accent `#39ff88`, không bóng đổ, bo góc 4/8px).
 - Chỉ dùng số liệu từ CV: 6.5s → 0.4s, 45% (15s → 7–8s), 70%, 200+ partners, 4 tier VIP.
-- Mọi animation: `role="img"` + `aria-label` mô tả bằng tiếng Việt; phần trang trí `aria-hidden`.
+- Mọi animation: `role="img"` + `aria-label` mô tả bằng tiếng Anh; phần trang trí `aria-hidden`.
 - Reduced-motion: `animation: none` cho phần tử animation, caret vẫn theo luật đã chốt (đứng yên).
 - Tạm dừng khi ngoài màn hình (`IntersectionObserver` bật/tắt class `is-playing`).
 - Không tràn ngang ở 360px; mobile-first.
 - Link nội bộ qua `url()`; không để email/số điện thoại lọt vào HTML (check hiện có giữ nguyên).
 
 ## Các animation
-1. **Hero · PayoutFlow (HD Fintech).** Pipeline 5 bước: `Batch` → `2FA` → `Giữ ví` → `Tách sub-order` → `Settlement`. Các chấm giao dịch chạy qua; một chấm lỗi (đỏ), tự retry rồi xanh. Vòng lặp khoảng 8s. Desktop: bên phải chữ; mobile: xếp dọc dưới chữ. Reduced-motion: sơ đồ tĩnh, mọi bước xanh.
+1. **Hero · PayoutFlow (HD Fintech).** Pipeline 5 bước: `Batch` → `2FA` → `Hold wallet` → `Split sub-orders` → `Settlement`. Các chấm giao dịch chạy qua; một chấm lỗi (đỏ), tự retry rồi xanh. Vòng lặp khoảng 8s. Desktop: bên phải chữ; mobile: xếp dọc dưới chữ. Reduced-motion: sơ đồ tĩnh, mọi bước xanh.
 2. **Thẻ "Batch Payout & Settlement" · BatchSplit.** Một khối lớn tách thành nhiều sub-order nhỏ rồi mỗi cái gắn dấu ✓.
 3. **Thẻ "Nami Sea" · AgentGraph.** Câu hỏi → router → các agent (retriever, tool) → trả lời; đường tắt cache Redis sáng lên; đồng hồ 15s → 7.5s.
 4. **Thẻ "Community Partner" · ReferralTree.** Cây 2 tầng rồi 4 tầng mọc dần; xung hoa hồng chạy ngược từ lá lên gốc.

@@ -14,14 +14,15 @@
 
 - Không thêm thư viện runtime. Không canvas, WebGL, Lottie. Không `<script src=` ngoài. Tổng JS client dưới 10 KB (đo và ghi lại số thật).
 - Token: nền `#0b0d10`, accent `#39ff88`, không bóng đổ, bo góc 4px và 8px, lưới 4px, motion 120/200/320ms. Màu lỗi dùng token mới `--color-danger: #ff5c5c` (thêm vào `src/styles/tokens.css`).
-- Mọi animation: wrapper `<figure role="img" aria-label="…">` (tiếng Việt), phần con `aria-hidden="true"`.
+- **Ngôn ngữ nội dung: tiếng Anh.** Mọi chữ hiển thị, `aria-label`, `alt`, `<title>`, meta description, nhãn nút, tiêu đề section đều bằng tiếng Anh; `<html lang="en">`. Không còn ký tự tiếng Việt có dấu trong HTML build (trừ khi nằm trong `<script>`).
+- Mọi animation: wrapper `<figure role="img" aria-label="…">` (English), phần con `aria-hidden="true"`.
 - Reduced-motion: các khối `@media (prefers-reduced-motion: reduce)` mới CHỈ được đặt `animation: none` (và `transition: none` nếu cần). Không dùng `animation-duration` hay `animation-iteration-count` trong khối đó (check-dist hiện có sẽ fail).
 - Tiến bộ dần (progressive enhancement): nội dung ẩn ban đầu (reveal) chỉ áp dụng khi `<html>` có class `js`. Không JS thì mọi thứ hiện đầy đủ.
 - Số liệu chỉ lấy từ CV: 6.5s → 0.4s, 45% (15s → 7–8s), 70%, 200+ partners.
 - Email, số điện thoại không được lọt vào HTML (assertion hiện có giữ nguyên). Link nội bộ qua `url()`; ảnh tĩnh `public/portrait.webp` tham chiếu bằng `url('/portrait.webp')`.
 - Không tràn ngang ở 360px. Visual có khung tỉ lệ cố định (không gây layout shift).
 - Node 22 (`source ~/.nvm/nvm.sh && nvm use 22`). `npm run check` chạy với `BASE_PATH=/` cho bản production; mặc định kiểm base `/portfolio-jamestran`.
-- Ảnh chân dung: `alt="Chân dung James Tran"`, `width="320" height="320"`, `loading="eager"`, `fetchpriority="high"`.
+- Ảnh chân dung: `alt="Portrait of James Tran"`, `width="320" height="320"`, `loading="eager"`, `fetchpriority="high"`.
 
 ## Review Focus
 
@@ -57,7 +58,41 @@
 - [ ] **Step 7: Chạy `BASE_PATH=/ npm run check`**. Expected: PASS. Mở trang bằng trình duyệt thật, xác nhận: tắt JS (DevTools) thì mọi section vẫn hiện; cuộn thì section reveal một lần; nav đổi `aria-current`.
 - [ ] **Step 8: Commit** `feat: add shared in-view, reveal and nav spy infrastructure`.
 
-### Task 2: Hero có ảnh chân dung và PayoutFlow
+### Task 2: Localize all existing content to English
+
+**Files:**
+- Modify: `src/layouts/Base.astro`, `src/components/Nav.astro`, `src/components/Hero.astro`, `src/components/EmailLink.astro`, `src/components/Footer.astro`, `src/components/ProjectCard.astro`, `src/pages/index.astro`, `src/pages/styleguide.astro`, `src/data/site.ts`, `scripts/check-dist.mjs`
+
+**Interfaces:**
+- Produces: all visible text, `aria-label`, `alt`, `<title>`, meta description in English; `<html lang="en">`. Fixed strings: nav items `Projects`, `About`, `Experience`, `Contact`; nav `aria-label="Main"`; section titles `projects`, `about`, `experience`, `contact`; hero buttons `View projects` and `Send email`; contact copy `Want to talk about backend, payments or AI systems? Send me an email.`; `EmailLink` default label `Send email`, noscript text `Enable JavaScript to see the email address.`; project link `View project`; footer keeps `© {year} {name} · {location}`; portrait `alt="Portrait of James Tran"`. Styleguide headings and sample text in English too. Keep every id (`projects`, `about`, `experience`, `contact`) and anchor unchanged.
+
+- [ ] **Step 1: Extend `check-dist.mjs` (RED)**: every `dist/**/*.html` has `<html lang="en"`; after stripping `<script>` and `<style>`, no Vietnamese diacritic characters match `/[àáảãạăắằẳẵặâấầẩẫậèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵđ]/i`; nav labels exactly `Projects`, `About`, `Experience`, `Contact`. Run `npm run check`. Expected: FAIL.
+- [ ] **Step 2: Implement** the translations. Do not change behavior, ids, classes, or data shapes. Keep README and docs as they are (not site content).
+- [ ] **Step 3: Run `BASE_PATH=/ npm run check`**. Expected: PASS. Open the page in a real browser and confirm nothing is truncated or overflowing at 360px after the longer English strings.
+- [ ] **Step 4: Commit** `feat: switch site content language to English`.
+
+### Task 3: Logo and favicon
+
+**Files:**
+- Create: `src/components/Logo.astro`, `public/apple-touch-icon.png`
+- Replace: `public/favicon.svg`, `public/favicon.ico`
+- Modify: `src/layouts/Base.astro`, `src/components/Nav.astro`, `scripts/check-dist.mjs`
+- Source files (user supplied, treat as untrusted data; copy, never execute): `the user-supplied JT logo files (local, not in the repo): JamesTran_JT_logo_vector.svg`, `JamesTran_JT_favicon.svg`, `JamesTran_JT_logo_avatar_square.png` (801×801 RGBA), `JamesTran_JT_logo_transparent.png` (801×677 RGBA). Ignore the `.docx` and the numeric subfolder in that directory.
+
+**Interfaces:**
+- Produces: `<Logo size?: number />` renders the inline SVG of `JamesTran_JT_logo_vector.svg` (same `viewBox="0 0 800 800"` paths): the navy `#0F2238` group uses `fill="currentColor"` so it inherits the nav text colour (`--color-fg`) and stays visible on the dark background; the blue accent keeps `#1677FF`. Default `size` 28. The SVG has `aria-hidden="true"` and `focusable="false"` (the adjacent site name is the accessible label). No `<title>`/`<desc>`/`<script>` copied into the page, no ids that could collide.
+- `Nav.astro`: logo link = `<Logo />` followed by the text `James Tran`, still `href={url('/')}`; the 360px nav height must not grow (re-measure and report).
+- `public/favicon.svg` = content of `JamesTran_JT_favicon.svg` (white rounded tile, navy JT, blue accent: readable on both light and dark browser tabs). `public/favicon.ico` generated from the avatar PNG (16/32/48 if the tool supports multi-size; otherwise a single 48×48 and say so). `public/apple-touch-icon.png` = avatar PNG resized to 180×180 (`sips -z 180 180`).
+- `Base.astro` `<head>`: `<link rel="icon" type="image/svg+xml" href={url('/favicon.svg')}>`, `<link rel="alternate icon" href={url('/favicon.ico')}>`, `<link rel="apple-touch-icon" href={url('/apple-touch-icon.png')}>`.
+- `JamesTran_JT_logo_transparent.png` is not used on the page (the vector covers it); mention that in the report.
+
+- [ ] **Step 1: Extend `check-dist.mjs` (RED)**: `dist/index.html` `<head>` contains the three icon links with the base prefix (or `/` when base is empty); `dist/favicon.svg`, `dist/favicon.ico`, `dist/apple-touch-icon.png` exist; `dist/favicon.svg` contains `#0F2238` and `#1677FF` and no `<script`; the nav logo link contains an `<svg` with `aria-hidden="true"` and `fill="currentColor"`; the page HTML does not contain `<title>JamesTran JT Monogram Logo</title>`. Run `npm run check`. Expected: FAIL.
+- [ ] **Step 2: Implement** `Logo.astro`, copy/generate the assets, update `Base.astro` and `Nav.astro`.
+- [ ] **Step 3: Verify the generated files**: `file public/favicon.ico public/apple-touch-icon.png` (state sizes); `sips -g pixelWidth -g pixelHeight public/apple-touch-icon.png` must be 180×180.
+- [ ] **Step 4: Run `BASE_PATH=/ npm run check`**. Expected: PASS. In a real browser at 360px and 1280px: logo is visible on the dark nav, nav does not wrap onto an extra row because of it, favicon request returns 200.
+- [ ] **Step 5: Commit** `feat: add JT logo, favicon and apple touch icon`.
+
+### Task 4: Hero có ảnh chân dung và PayoutFlow
 
 **Files:**
 - Create: `src/components/anim/PayoutFlow.astro`
@@ -65,17 +100,17 @@
 
 **Interfaces:**
 - Consumes: `data-play`/`is-playing` (Task 1), `url()`, `--color-danger`.
-- Produces: `<PayoutFlow />` (không props). Khung `figure` có `aspect-ratio` cố định (ví dụ 16/6 desktop, 4/3 mobile), 5 bước theo thứ tự đúng: `Batch`, `2FA`, `Giữ ví`, `Tách sub-order`, `Settlement`. 3–4 chấm giao dịch chạy trái sang phải, lặp khoảng 8s; một chấm chuyển `--color-danger` tại bước `Giữ ví`, dừng ngắn, retry rồi chuyển accent và đi tiếp; bước cuối hiện dấu ✓. `aria-label`: "Sơ đồ luồng payout: batch, duyệt 2FA, giữ ví, tách sub-order, settlement, có tự động thử lại khi lỗi".
+- Produces: `<PayoutFlow />` (không props). Khung `figure` có `aspect-ratio` cố định (ví dụ 16/6 desktop, 4/3 mobile), 5 bước theo thứ tự đúng: `Batch`, `2FA`, `Hold wallet`, `Split sub-orders`, `Settlement`. 3–4 chấm giao dịch chạy trái sang phải, lặp khoảng 8s; một chấm chuyển `--color-danger` at the `Hold wallet` step, dừng ngắn, retry rồi chuyển accent và đi tiếp; bước cuối hiện dấu ✓. `aria-label`: "Payout flow diagram: batch, 2FA approval, wallet hold, split into sub-orders, settlement, with automatic retry on failure".
 - `Hero.astro`: hàng trên gồm chữ (role, h1 + caret, tagline, nút) và ảnh chân dung (`<img src={url('/portrait.webp')}` theo Global Constraints, tròn hoặc bo 8px, viền 1px `--color-border`); `PayoutFlow` nằm dưới. Mobile: ảnh nhỏ phía trên tên (khoảng 96px), PayoutFlow dưới cùng. Caret và các nút giữ nguyên.
 
-- [ ] **Step 1: Mở rộng `check-dist.mjs` (RED)**: `dist/index.html` có `<img` với `alt="Chân dung James Tran"`, `width="320"`, `height="320"`, `fetchpriority="high"`, `src` bắt đầu bằng `${BASE}/portrait.webp` (hoặc `/portrait.webp` khi base rỗng) và KHÔNG có `loading="lazy"`; có `role="img"` với `aria-label` chứa `payout`; HTML chứa đủ 5 nhãn bước theo thứ tự; `dist/portrait.webp` tồn tại. Chạy `npm run check`. Expected: FAIL.
+- [ ] **Step 1: Mở rộng `check-dist.mjs` (RED)**: `dist/index.html` có `<img` với `alt="Portrait of James Tran"`, `width="320"`, `height="320"`, `fetchpriority="high"`, `src` bắt đầu bằng `${BASE}/portrait.webp` (hoặc `/portrait.webp` khi base rỗng) và KHÔNG có `loading="lazy"`; có `role="img"` với `aria-label` chứa `payout`; HTML chứa đủ 5 nhãn bước theo thứ tự; `dist/portrait.webp` tồn tại. Chạy `npm run check`. Expected: FAIL.
 - [ ] **Step 2: Implement `PayoutFlow.astro`** (SVG, CSS `@keyframes`, chỉ chạy dưới `.is-playing`). Khối `@media (prefers-reduced-motion: reduce)` đặt `animation: none` và giữ trạng thái cuối (mọi bước xanh, chấm ở vị trí cuối). Không có JS riêng.
 - [ ] **Step 3: Cập nhật `Hero.astro`** theo Interfaces. Ảnh tại `public/portrait.webp` đã có sẵn.
 - [ ] **Step 4: Chạy `BASE_PATH=/ npm run check`**. Expected: PASS.
 - [ ] **Step 5: Kiểm tra bằng trình duyệt thật** ở 360px và 1280px: không tràn ngang, ảnh không méo, animation dừng khi cuộn khỏi Hero, và khi bật giả lập reduced-motion thì đứng yên ở trạng thái cuối. Ghi số đo thật, và nói rõ nếu không đo được.
 - [ ] **Step 6: Commit** `feat: add portrait and payout flow hero animation`.
 
-### Task 3: MetricsStrip
+### Task 5: MetricsStrip
 
 **Files:**
 - Create: `src/components/anim/MetricsStrip.astro`
@@ -83,7 +118,7 @@
 
 **Interfaces:**
 - Consumes: `[data-countup]` (Task 1).
-- Produces: `<MetricsStrip />` đặt giữa Hero và Dự án trong `index.astro`. Bốn ô: (1) `6.5s → 0.4s` kèm thanh co lại từ 100% còn khoảng 6%, nhãn "một biểu đồ analytics sau khi tối ưu SQL"; (2) `45%` nhãn "giảm latency Nami Sea (15s → 7–8s)"; (3) `70%` nhãn "giảm thời gian debug agent"; (4) `200+` nhãn "partners trong hệ thống referral". HTML luôn chứa giá trị cuối (`0.4`, `45`, `70`, `200`) trong phần tử `data-countup`; nội dung văn bản ban đầu chính là giá trị cuối. Lưới 2×2 ở mobile, 4 cột từ 1024px.
+- Produces: `<MetricsStrip />` đặt giữa Hero và Dự án trong `index.astro`. Bốn ô: (1) `6.5s → 0.4s` kèm thanh co lại từ 100% còn khoảng 6%, label "one analytics chart after SQL tuning"; (2) `45%` label "lower Nami Sea latency (15s → 7–8s)"; (3) `70%` label "less time spent debugging agents"; (4) `200+` label "partners in the referral system". HTML luôn chứa giá trị cuối (`0.4`, `45`, `70`, `200`) trong phần tử `data-countup`; nội dung văn bản ban đầu chính là giá trị cuối. Lưới 2×2 ở mobile, 4 cột từ 1024px.
 
 - [ ] **Step 1: Mở rộng `check-dist.mjs` (RED)**: `dist/index.html` có đúng 4 phần tử `data-countup` với `data-to` lần lượt `0.4`, `45`, `70`, `200`; nội dung text của chúng đúng bằng giá trị cuối; có các nhãn trên. Chạy `npm run check`. Expected: FAIL.
 - [ ] **Step 2: Implement `MetricsStrip.astro`** và gắn vào `index.astro`.
@@ -91,7 +126,7 @@
 - [ ] **Step 4: Kiểm tra trình duyệt thật**: đếm lên khi cuộn tới (6.5 → 0.4 giảm dần, 0 → 45 tăng dần), tắt JS thì thấy giá trị cuối, 360px không tràn ngang.
 - [ ] **Step 5: Commit** `feat: add animated metrics strip`.
 
-### Task 4: Visual trên thẻ dự án (BatchSplit, AgentGraph, ReferralTree)
+### Task 6: Visual trên thẻ dự án (BatchSplit, AgentGraph, ReferralTree)
 
 **Files:**
 - Create: `src/components/anim/BatchSplit.astro`, `AgentGraph.astro`, `ReferralTree.astro`
@@ -102,8 +137,8 @@
 - Produces:
   - `Project` thêm trường tuỳ chọn `visual?: 'batch' | 'agent' | 'tree'` trong `site.ts`; ba dự án hiện có dùng lần lượt `batch`, `agent`, `tree`.
   - `ProjectCard.astro`: khung `.visual` ở đầu thẻ, `aspect-ratio: 16/9`, chứa component tương ứng (render theo `project.visual`), giữ nguyên các phần còn lại và thuộc tính `data-project`.
-  - `BatchSplit`: một khối lớn tách thành 6 khối nhỏ (sub-order), mỗi khối lần lượt hiện dấu ✓. `aria-label` mô tả tách batch thành các sub-order.
-  - `AgentGraph`: nodes `Câu hỏi` → `Router` → (`Retriever`, `Tool`) → `Trả lời`, cộng đường tắt `Cache Redis` sáng lên; một nhãn đồng hồ đếm 15.0s → 7.5s bằng CSS (có thể dùng `@property` hoặc hai nhãn chuyển đổi), trạng thái cuối hiển thị `7–8s`.
+  - `BatchSplit`: một khối lớn tách thành 6 khối nhỏ (sub-order), mỗi khối lần lượt hiện dấu ✓. English `aria-label` describing a batch split into sub-orders.
+  - `AgentGraph`: nodes `Question` → `Router` → (`Retriever`, `Tool`) → `Answer`, plus a shortcut `Redis cache` sáng lên; một nhãn đồng hồ đếm 15.0s → 7.5s bằng CSS (có thể dùng `@property` hoặc hai nhãn chuyển đổi), trạng thái cuối hiển thị `7–8s`.
   - `ReferralTree`: cây gốc + 2 tầng, rồi mở rộng tới 4 tầng; xung hoa hồng chạy ngược từ lá lên gốc, lặp.
   - Cả ba: SVG, CSS keyframes dưới `.is-playing`, khối reduced-motion `animation: none` hiện trạng thái cuối.
 
@@ -113,7 +148,7 @@
 - [ ] **Step 4: Kiểm tra trình duyệt thật** ở 360px và 1280px: thẻ không nhảy layout khi hiện, không tràn ngang, animation chỉ chạy khi thẻ trong màn hình, reduced-motion thì hiện trạng thái cuối.
 - [ ] **Step 5: Commit** `feat: add project card visual animations`.
 
-### Task 5: BlueGreen trong Kinh nghiệm
+### Task 7: BlueGreen trong Kinh nghiệm
 
 **Files:**
 - Create: `src/components/anim/BlueGreen.astro`
@@ -129,7 +164,7 @@
 - [ ] **Step 4: Kiểm tra trình duyệt thật**: 360px không tràn ngang, reduced-motion hiện trạng thái cuối (traffic ở khối green).
 - [ ] **Step 5: Commit** `feat: add blue-green deploy animation`.
 
-### Task 6: Kiểm tra tổng và hiệu năng
+### Task 8: Kiểm tra tổng và hiệu năng
 
 **Files:**
 - Modify: `docs/superpowers/plans/2026-12-24-animations.md` (ghi số đo vào cuối file, mục "Measurements")
