@@ -64,6 +64,10 @@ const items = [
     background: color-mix(in srgb, var(--color-fg) 9%, var(--color-surface));
     border: 1px solid color-mix(in srgb, var(--color-fg) 14%, var(--color-surface));
   }
+  /* The pill has 3px padding + 1px border, so the global 2px ring offset would land on the pill's
+     border. Keep the ring inside the pill (it follows the item's 4px radius, so it stays concentric). */
+  .logo:focus-visible,
+  li a:focus-visible { outline-offset: 0; }
   ul {
     display: flex;
     flex-wrap: wrap;

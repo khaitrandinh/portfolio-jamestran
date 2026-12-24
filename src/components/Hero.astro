@@ -87,6 +87,9 @@ const roleStack = rest.join(' · ');
     --g-hi: color-mix(in srgb, var(--color-glow) 26%, transparent);
     --g-md: color-mix(in srgb, var(--color-glow) 12%, transparent);
     --g-lo: color-mix(in srgb, var(--color-glow) 5%, transparent);
+    /* Where the hero's top edge falls inside the glow box (glow is centred on the photo); the glow
+       is fully transparent down to here so the hero clip never leaves a hard edge under the nav. */
+    --fade-top: 28%;
     position: absolute;
     z-index: -1;
     left: 50%;
@@ -96,8 +99,8 @@ const roleStack = rest.join(' · ');
     transform: translate(-50%, -50%);
     pointer-events: none;
     /* Fade the whole glow (beam included) out before the box edges so nothing is cut hard. */
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 72%, transparent 92%);
-    mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 72%, transparent 92%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent var(--fade-top), #000 calc(var(--fade-top) + 16%), #000 72%, transparent 92%);
+    mask-image: linear-gradient(to bottom, transparent var(--fade-top), #000 calc(var(--fade-top) + 16%), #000 72%, transparent 92%);
     /* Soft bloom, centred a little right of and below the photo. */
     background: radial-gradient(ellipse 50% 50% at 56% 58%, var(--g-md), var(--g-lo) 45%, transparent);
   }
@@ -153,7 +156,7 @@ const roleStack = rest.join(' · ');
     letter-spacing: -0.02em;
     overflow-wrap: anywhere;
   }
-  .role { margin: 0 0 24px; }
+  .role { position: relative; margin: 0 0 24px; }
   /* Second headline line: lighter grey gradient (fg to muted; muted on bg is 6.4:1). */
   .title {
     display: block;
@@ -221,6 +224,7 @@ const roleStack = rest.join(' · ');
       --g-hi: color-mix(in srgb, var(--color-glow) 55%, transparent);
       --g-md: color-mix(in srgb, var(--color-glow) 26%, transparent);
       --g-lo: color-mix(in srgb, var(--color-glow) 9%, transparent);
+      --fade-top: 28%;
       width: 1100px;
       height: 900px;
     }
@@ -230,6 +234,6 @@ const roleStack = rest.join(' · ');
   @media (min-width: 1024px) {
     .top { gap: 64px; }
     .portrait { width: 440px; height: 440px; }
-    .glow { width: 1500px; height: 1150px; }
+    .glow { --fade-top: 26%; width: 1500px; height: 1150px; }
   }
 </style>
