@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
+import BlueGreen from '../components/anim/BlueGreen.astro';
 import MetricsStrip from '../components/anim/MetricsStrip.astro';
 import Container from '../components/Container.astro';
 import Section from '../components/Section.astro';
@@ -53,6 +54,7 @@ import { about, skills, projects, experience } from '../data/site';
                 <ul class="points">
                   {e.highlights.map((h) => <li>{h}</li>)}
                 </ul>
+                {e.visual === 'blue-green' && <BlueGreen />}
               </div>
             </li>
           ))}
@@ -81,11 +83,11 @@ import { about, skills, projects, experience } from '../data/site';
   .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .meta p { margin: 0 0 8px; color: var(--color-muted); }
   .meta strong { color: var(--color-fg); }
-  .timeline li { display: grid; gap: 4px; }
+  .timeline > li { display: grid; gap: 4px; }
   .job { margin: 0 0 8px; }
   .points { margin: 0; padding-left: 20px; color: var(--color-muted); display: grid; gap: 8px; }
   .period { font-family: var(--font-mono); font-size: var(--text-14); color: var(--color-accent); }
   @media (min-width: 640px) {
-    .timeline li { grid-template-columns: 200px 1fr; gap: 24px; }
+    .timeline > li { grid-template-columns: 200px 1fr; gap: 24px; }
   }
 </style>

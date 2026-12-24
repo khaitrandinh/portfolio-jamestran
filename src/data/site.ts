@@ -12,6 +12,8 @@ export interface Job {
   place: string;
   role: string;
   highlights: string[];
+  /** Animated diagram shown under the highlights. */
+  visual?: 'blue-green';
 }
 
 export interface SkillGroup {
@@ -86,6 +88,7 @@ export const experience: Job[] = [
     period: 'Apr 2026 – Present',
     place: 'HD Fintech',
     role: 'Full-stack Engineer (Go, Next.js)',
+    visual: 'blue-green',
     highlights: [
       'Built the batch payout flow end to end: multi-step wizard, tier-based 2FA approval, per-item wallet hold, and splitting of large orders into sub-orders.',
       'Designed bank account risk profiles with an auto-flag rules engine, N1/N2/N3 pay-in tiering, daily scan jobs, and admin hold/approval for risky payouts.',

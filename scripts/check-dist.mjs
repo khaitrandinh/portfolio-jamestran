@@ -264,6 +264,18 @@ if (!existsSync(sg)) {
   if (!/\.visual[^{}]*\{[^{}]*aspect-ratio:16\/9/.test(cssAll.replace(/\s+/g, ''))) errors.push('built CSS: .visual frame lacks aspect-ratio: 16/9');
 }
 
+// Blue-green deploy animation: a role="img" figure whose aria-label mentions blue-green, inside #experience.
+{
+  const sec = html.match(/<section[^>]*\bid="experience"[^>]*>([\s\S]*?)<\/section>/);
+  if (!sec) errors.push('dist/index.html: #experience section not found');
+  else {
+    const figs = [...sec[1].matchAll(/<figure([^>]*)>/g)].map((m) => m[1]);
+    const ok = figs.some((a) => /\brole="img"/.test(a) && /\bdata-play\b/.test(a) && /aria-label="[^"]*blue-green[^"]*"/.test(a));
+    if (!ok) errors.push('#experience: no <figure role="img" data-play> with aria-label containing "blue-green"');
+    if (!sec[1].includes('blue-green, zero-downtime deploys')) errors.push('#experience: caption "blue-green, zero-downtime deploys" missing');
+  }
+}
+
 if (errors.length) {
   console.error('FAIL:\n' + errors.map((e) => ' - ' + e).join('\n'));
   process.exit(1);

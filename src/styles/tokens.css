@@ -7,6 +7,8 @@
   --color-accent: #39ff88;
   --color-border: #232a33;
   --color-danger: #ff5c5c;
+  /* semantic deployment colour for the "blue" side of blue-green (no existing token fits) */
+  --color-blue: #5aa2ff;
 
   /* radius (no box shadows) */
   --radius-sm: 4px;

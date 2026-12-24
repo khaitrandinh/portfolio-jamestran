@@ -1,0 +1,168 @@
+---
+// Blue-green deploy diagram for the Experience section. Pure HTML/SVG + CSS keyframes, no JS.
+// The loop only runs while the figure has `is-playing` (toggled by [data-play] in inview.ts).
+// Every base (non-animated) style is the FINAL frame: traffic on green, blue dimmed. That frame
+// shows when paused, without JS, and under prefers-reduced-motion.
+//
+// Story (6s loop, global %): traffic flows to blue; green warms up (22-40%); green traffic
+// switches on (40-50%) while blue still carries traffic (overlap, no gap); blue then drains
+// and dims (58-70%); final state holds until 92%, then crossfades back to the start state so
+// nothing lingers or flashes at the loop boundary (0% and 100% are identical).
+---
+
+<figure
+  class="bg"
+  data-play
+  role="img"
+  aria-label="Deploy diagram, blue-green: a load balancer sends traffic to the blue version, the green version warms up, traffic switches to green with no gap, then blue drains, so the deploy has zero downtime"
+>
+  <div class="stage" aria-hidden="true">
+    <svg class="wires" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+      <polyline class="base" points="20,50 33,50 33,25 66,25" />
+      <polyline class="base" points="33,50 33,75 66,75" />
+      <polyline class="flow fb" points="20,50 33,50 33,25 66,25" />
+      <polyline class="flow fg" points="20,50 33,50 33,75 66,75" />
+    </svg>
+    <span class="arrow ab"></span>
+    <span class="arrow ag"></span>
+    <span class="lb">lb</span>
+    <span class="block blue"><span class="dot"></span>blue</span>
+    <span class="block green"><span class="dot"></span>green</span>
+  </div>
+  <div class="cap" aria-hidden="true">blue-green, zero-downtime deploys</div>
+</figure>
+
+<style>
+  .bg {
+    --loop: 6s;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 520px;
+    margin: 16px 0 0;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: var(--text-12);
+    line-height: 16px;
+    color: var(--color-muted);
+  }
+  @media (min-width: 640px) {
+    .bg { aspect-ratio: 2 / 1; }
+  }
+
+  .stage { position: relative; flex: 1; margin: 16px; }
+  .wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+  }
+  .wires polyline {
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+  }
+  .base { stroke: var(--color-border); }
+  /* Final frame: green carries traffic, blue's wire is off. */
+  .fb { stroke: var(--color-blue); opacity: 0; }
+  .fg { stroke: var(--color-accent); opacity: 1; }
+
+  .lb,
+  .block {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-fg);
+    white-space: nowrap;
+  }
+  .lb { left: 0; width: 20%; top: calc(50% - 16px); height: 32px; }
+  .block { left: 66%; right: 0; height: 38%; }
+  .blue { top: 6%; border-color: var(--color-blue); opacity: 0.45; }
+  .green { top: 56%; border-color: var(--color-accent); opacity: 1; }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-blue);
+  }
+  .green .dot { background: var(--color-accent); }
+
+  /* Arrowheads at the block inputs, tinted like their wire. */
+  .arrow {
+    position: absolute;
+    left: 66%;
+    width: 0;
+    height: 0;
+    margin-top: -4px;
+    margin-left: -6px;
+    border-block: 4px solid transparent;
+    border-left: 6px solid var(--color-blue);
+  }
+  .ab { top: 25%; opacity: 0; }
+  .ag { top: 75%; border-left-color: var(--color-accent); opacity: 1; }
+
+  .cap {
+    flex: none;
+    height: 32px;
+    padding-inline: 16px;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid var(--color-border);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ---------- Animation (only while in view) ---------- */
+  .bg.is-playing .fb,
+  .bg.is-playing .ab { animation: wire-blue var(--loop) var(--ease) infinite; }
+  .bg.is-playing .fg,
+  .bg.is-playing .ag { animation: wire-green var(--loop) var(--ease) infinite; }
+  .bg.is-playing .blue { animation: blk-blue var(--loop) var(--ease) infinite; }
+  .bg.is-playing .green { animation: blk-green var(--loop) var(--ease) infinite; }
+
+  /* 0% and 100% match, so the loop restarts invisibly. */
+  @keyframes wire-blue {
+    0%, 58% { opacity: 1; }
+    70%, 92% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes wire-green {
+    0%, 40% { opacity: 0; }
+    50%, 92% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes blk-blue {
+    0%, 58% { opacity: 1; }
+    70%, 92% { opacity: 0.45; }
+    100% { opacity: 1; }
+  }
+  @keyframes blk-green {
+    0%, 22% { opacity: 0.45; }
+    40%, 92% { opacity: 1; }
+    100% { opacity: 0.45; }
+  }
+
+  /* Reduced motion: no animation at all; the base styles are the final frame. */
+  @media (prefers-reduced-motion: reduce) {
+    .bg *,
+    .bg *::before,
+    .bg *::after {
+      animation: none !important;
+    }
+  }
+</style>
