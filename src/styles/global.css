@@ -6,6 +6,9 @@
 @import '@fontsource/jetbrains-mono/500.css';
 @import 'tailwindcss';
 @import './tokens.css';
+/* Build/check scripts and docs are not markup: keep Tailwind from generating utilities from their text. */
+@source not '../../scripts';
+@source not '../../docs';
 
 @theme {
   --color-bg: #0b0d10;
@@ -30,9 +33,9 @@
   --ease-brand: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Sticky nav is 128px tall at 360px (wrapped), 56px from 640px; offset = height + 16px gap, on the 4px grid. */
+/* Sticky pill nav is 93px tall at 360px (two rows), 57px from 640px; offset >= height + 16px gap, on the 4px grid. */
 html {
-  scroll-padding-top: 148px;
+  scroll-padding-top: 112px;
   background: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-body);

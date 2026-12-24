@@ -219,6 +219,26 @@ if (!existsSync(sg)) {
   }
 }
 
+// Hero glow + photo card: decorative .glow (aria-hidden), teal --color-glow token, gradients only
+// (no blur filters), 880w portrait in the srcset, and no invented availability claim.
+{
+  if (!/<div[^>]*class="[^"]*\bglow\b[^"]*"[^>]*aria-hidden="true"|<div[^>]*aria-hidden="true"[^>]*class="[^"]*\bglow\b/.test(html)) {
+    errors.push('dist/index.html: missing decorative <div class="glow" aria-hidden="true">');
+  }
+  let css = '';
+  if (existsSync(astroDir)) for (const f of readdirSync(astroDir).filter((n) => n.endsWith('.css'))) css += readFileSync(join(astroDir, f), 'utf8');
+  for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) css += m[1];
+  if (!css.includes('--color-glow')) errors.push('built CSS: missing --color-glow token');
+  if (/blur\(/.test(css)) errors.push('built CSS: contains blur( (glow must use gradients only)');
+  const img = (html.match(/<img[^>]*alt="Portrait of James Tran"[^>]*>/) || [''])[0];
+  const srcset = (img.match(/\bsrcset="([^"]*)"/) || [, ''])[1];
+  if (!srcset.includes(`${BASE}/portrait-880.webp 880w`)) errors.push('dist/index.html: portrait srcset missing portrait-880.webp 880w');
+  if (!existsSync('dist/portrait-880.webp')) errors.push('dist/portrait-880.webp not found');
+  for (const file of walk('dist')) {
+    if (/available for projects/i.test(readFileSync(file, 'utf8'))) errors.push(`${file}: contains "Available for projects"`);
+  }
+}
+
 // Metrics strip: four count-up elements whose text is the final value.
 {
   const els = [...html.matchAll(/<([a-z0-9]+)([^>]*\bdata-countup\b[^>]*)>([^<]*)<\/\1>/g)];

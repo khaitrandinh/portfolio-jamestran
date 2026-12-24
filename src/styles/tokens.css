@@ -9,6 +9,8 @@
   --color-danger: #ff5c5c;
   /* semantic deployment colour for the "blue" side of blue-green (no existing token fits) */
   --color-blue: #5aa2ff;
+  /* decorative teal glow behind the hero photo only (never text or UI colour) */
+  --color-glow: #3fd8d0;
 
   /* radius (no box shadows) */
   --radius-sm: 4px;

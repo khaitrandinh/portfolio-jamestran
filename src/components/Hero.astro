@@ -5,31 +5,43 @@ import Container from './Container.astro';
 import PayoutFlow from './anim/PayoutFlow.astro';
 import { site } from '../data/site';
 import { url } from '../lib/url';
+
+// site.role is "Title · Stack": the title is shown as the second headline line and the stack
+// as a mono line under it. The separator stays in the DOM (visually hidden) so the paragraph's
+// text is exactly site.role.
+const [roleTitle, ...rest] = site.role.split(' · ');
+const roleStack = rest.join(' · ');
 ---
 
 <section class="hero">
   <Container>
     <div class="top">
       <div class="intro">
-        <p class="role">{site.role}</p>
+        <p class="badge"><span class="sq" aria-hidden="true"></span>{site.location}</p>
         <h1>{site.name}<span class="caret" aria-hidden="true"></span></h1>
+        <p class="role">
+          <span class="title">{roleTitle}</span>{roleStack && <><span class="sep"> · </span><span class="stack">{roleStack}</span></>}
+        </p>
         <p class="tagline">{site.tagline}</p>
         <div class="actions">
           <Button href="#projects">View projects</Button>
           <EmailLink variant="ghost">Send email</EmailLink>
         </div>
       </div>
-      <img
-        class="portrait"
-        src={url('/portrait.webp')}
-        srcset={`${url('/portrait-192.webp')} 192w, ${url('/portrait-320.webp')} 320w, ${url('/portrait.webp')} 640w`}
-        sizes="(min-width: 1024px) 320px, (min-width: 640px) 160px, 96px"
-        alt="Portrait of James Tran"
-        width="320"
-        height="320"
-        loading="eager"
-        fetchpriority="high"
-      />
+      <div class="photo">
+        <div class="glow" aria-hidden="true"></div>
+        <img
+          class="portrait"
+          src={url('/portrait.webp')}
+          srcset={`${url('/portrait-192.webp')} 192w, ${url('/portrait-320.webp')} 320w, ${url('/portrait.webp')} 640w, ${url('/portrait-880.webp')} 880w`}
+          sizes="(min-width: 1024px) 440px, (min-width: 640px) 240px, 96px"
+          alt="Portrait of James Tran"
+          width="320"
+          height="320"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
     </div>
     <div class="flow-wrap">
       <PayoutFlow />
@@ -38,38 +50,144 @@ import { url } from '../lib/url';
 </section>
 
 <style>
-  .hero { padding-block: 64px; }
-  /* Mobile: small portrait above the name; desktop: text left, portrait right. */
+  /* isolation keeps the glow (z-index -1) behind the hero content but above the page background;
+     overflow clip stops the oversized glow from causing horizontal scroll. */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: 48px 64px;
+  }
+  /* Mobile: small portrait above the name; desktop: text left, photo card right. */
   .top { display: flex; flex-direction: column; }
   .intro { min-width: 0; }
-  .portrait {
+  .photo {
+    position: relative;
     order: -1;
+    align-self: flex-start;
+    margin-bottom: 24px;
+  }
+  .portrait {
+    position: relative;
     display: block;
     width: 96px;
     height: 96px;
-    margin-bottom: 24px;
+    aspect-ratio: 1;
     object-fit: cover;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-surface);
   }
+
+  /* Decorative teal glow: gradients only (no filter effects), static, centred on the photo and
+     much larger than it, so it spills right and down across the background. Strong around the
+     photo, fading to the page background well before the text column. */
+  .glow {
+    /* Strength levels (mobile is subdued; raised from 640px up). */
+    --g-hi: color-mix(in srgb, var(--color-glow) 26%, transparent);
+    --g-md: color-mix(in srgb, var(--color-glow) 12%, transparent);
+    --g-lo: color-mix(in srgb, var(--color-glow) 5%, transparent);
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 50%;
+    width: 560px;
+    height: 440px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    /* Fade the whole glow (beam included) out before the box edges so nothing is cut hard. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 72%, transparent 92%);
+    mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 72%, transparent 92%);
+    /* Soft bloom, centred a little right of and below the photo. */
+    background: radial-gradient(ellipse 50% 50% at 56% 58%, var(--g-md), var(--g-lo) 45%, transparent);
+  }
+  /* Diagonal beam, top-left to bottom-right, passing behind the photo's right half. */
+  .glow::before,
+  .glow::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+  }
+  .glow::before {
+    left: 58%;
+    top: 52%;
+    width: 30%;
+    height: 150%;
+    transform: translate(-50%, -50%) rotate(-22deg);
+    background: linear-gradient(90deg, transparent, var(--g-lo) 25%, var(--g-md) 50%, var(--g-lo) 75%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 72%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 72%, transparent);
+  }
+  /* Bright spill under the photo's lower edge, where the beam hits the floor. */
+  .glow::after {
+    inset: 0;
+    background: radial-gradient(ellipse 26% 16% at 54% 74%, var(--g-hi), transparent);
+  }
+
   .flow-wrap { margin-top: 48px; }
-  .role {
-    margin: 0 0 16px;
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 20px;
+    padding: 4px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: var(--text-12);
+    line-height: 16px;
+    color: var(--color-fg);
+  }
+  .sq {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    background: var(--color-accent);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(var(--text-48), 8vw + 1rem, var(--text-64));
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+  .role { margin: 0 0 24px; }
+  /* Second headline line: lighter grey gradient (fg to muted; muted on bg is 6.4:1). */
+  .title {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-heading);
+    font-size: clamp(var(--text-32), 3.2vw + 1rem, 56px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--color-muted);
+    background: linear-gradient(90deg, var(--color-fg), var(--color-muted) 85%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .sep {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .stack {
+    display: block;
+    margin-top: 12px;
     font-family: var(--font-mono);
     font-size: var(--text-14);
     color: var(--color-accent);
   }
-  h1 {
-    margin: 0 0 24px;
-    font-size: clamp(var(--text-48), 8vw + 1rem, var(--text-64));
-    font-weight: 700;
-    overflow-wrap: anywhere;
-  }
   .tagline {
     max-width: 560px;
     margin: 0 0 32px;
-    font-size: var(--text-20);
+    font-size: var(--text-16);
     color: var(--color-muted);
   }
   .actions { display: flex; flex-wrap: wrap; gap: 16px; }
@@ -90,18 +208,28 @@ import { url } from '../lib/url';
     .caret { animation: none; }
   }
   @media (min-width: 640px) {
-    .hero { padding-block: 96px; }
+    .hero { padding-block: 80px 96px; }
     .top {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      gap: 32px;
+      gap: 40px;
     }
-    .portrait { order: 0; width: 160px; height: 160px; margin: 0; }
+    .photo { order: 0; align-self: center; margin: 0; }
+    .portrait { width: 240px; height: 240px; }
+    .glow {
+      --g-hi: color-mix(in srgb, var(--color-glow) 55%, transparent);
+      --g-md: color-mix(in srgb, var(--color-glow) 26%, transparent);
+      --g-lo: color-mix(in srgb, var(--color-glow) 9%, transparent);
+      width: 1100px;
+      height: 900px;
+    }
+    .tagline { font-size: var(--text-20); }
     .flow-wrap { margin-top: 64px; }
   }
   @media (min-width: 1024px) {
     .top { gap: 64px; }
-    .portrait { width: 320px; height: 320px; }
+    .portrait { width: 440px; height: 440px; }
+    .glow { width: 1500px; height: 1150px; }
   }
 </style>
