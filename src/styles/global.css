@@ -47,8 +47,21 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--color-bg);
 }
+
+/* Fixed WebGL aurora sits behind everything; body is transparent so html's colour is the fallback. */
+#aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-brand);
+}
+#aurora.is-on { opacity: 1; }
+@media print { #aurora { display: none; } }
 
 h1, h2, h3, h4 {
   font-family: var(--font-heading);

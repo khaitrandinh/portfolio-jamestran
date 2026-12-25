@@ -129,11 +129,15 @@ if (existsSync(astroDir)) {
   if (/<script[^>]*\bsrc=["']?https?:/i.test(html)) errors.push('dist/index.html: external <script src="http...">');
   let cssAll = '';
   let jsGz = 0;
+  let jsAll = '';
   if (existsSync(astroDir)) {
     for (const f of readdirSync(astroDir)) {
       const buf = readFileSync(join(astroDir, f));
       if (f.endsWith('.css')) cssAll += buf.toString('utf8');
-      if (f.endsWith('.js')) jsGz += gzipSync(buf).length;
+      if (f.endsWith('.js')) {
+        jsGz += gzipSync(buf).length;
+        jsAll += buf.toString('utf8') + '\n';
+      }
     }
   }
   // Astro inlines small bundled scripts into the HTML; count those too.
@@ -143,7 +147,7 @@ if (existsSync(astroDir)) {
   if (!/html:not\(\.js\)[^{}]*\[data-email\][^{}]*\{[^{}]*display:\s*none/.test(cssAll)) errors.push('built CSS: no rule hides [data-email] under html:not(.js)');
   if (!/@media\s+screen\s*\{\s*\.js \[data-reveal\]:not\(\.is-revealed\)/.test(cssAll)) errors.push('built CSS: hidden-until-revealed rule is not wrapped in @media screen');
   // Reveal robustness: no ratio threshold on whole (possibly tall) sections, and a failsafe exists.
-  const allInline = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
+  const allInline = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n') + '\n' + jsAll;
   {
     // The reveal observer is the one with a rootMargin; its threshold must be exactly 0.
     const th = (allInline.match(/\{threshold:([^,}]+),rootMargin:/) || [, null])[1];

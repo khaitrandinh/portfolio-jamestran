@@ -24,10 +24,17 @@ const { title, description = 'Portfolio of James Tran.' } = Astro.props;
     <title>{title}</title>
   </head>
   <body>
+    <canvas id="aurora" aria-hidden="true"></canvas>
     <slot />
     <script>
       import { initInView } from '../scripts/inview';
       initInView();
+      // Shader background is purely decorative: load it after first paint so it never touches LCP.
+      const canvas = document.getElementById('aurora') as HTMLCanvasElement | null;
+      if (canvas) {
+        const boot = () => import('../scripts/aurora').then((m) => m.initAurora(canvas));
+        'requestIdleCallback' in window ? requestIdleCallback(boot, { timeout: 1500 }) : setTimeout(boot, 300);
+      }
     </script>
   </body>
 </html>
