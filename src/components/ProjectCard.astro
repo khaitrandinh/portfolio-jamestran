@@ -28,6 +28,27 @@ const { project } = Astro.props;
   {project.href && <Link href={project.href} external>View project</Link>}
 </article>
 
+<script>
+  // Spotlight + slight tilt follow the pointer. Hover-capable, motion-OK devices only.
+  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    document.querySelectorAll<HTMLElement>('article.card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        card.style.setProperty('--mx', `${x * 100}%`);
+        card.style.setProperty('--my', `${y * 100}%`);
+        card.style.setProperty('--ry', `${(x - 0.5) * 6}deg`);
+        card.style.setProperty('--rx', `${(0.5 - y) * 6}deg`);
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+      });
+    });
+  }
+</script>
+
 <style>
   .card {
     display: flex;
@@ -39,9 +60,29 @@ const { project } = Astro.props;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    transition: border-color var(--dur-base) var(--ease);
+    position: relative;
+    isolation: isolate;
+    transition:
+      border-color var(--dur-base) var(--ease),
+      transform var(--dur-base) var(--ease);
   }
   .card:hover { border-color: var(--color-accent); }
+  /* Pointer spotlight: a teal radial light under the cursor, behind the content. */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-glow) 16%, transparent), transparent 70%);
+    transition: opacity var(--dur-base) var(--ease);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .card { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+    .card:hover::before { opacity: 1; }
+  }
   /* Fixed 16:9 frame so the animated diagram never shifts the layout. */
   .visual {
     align-self: stretch;

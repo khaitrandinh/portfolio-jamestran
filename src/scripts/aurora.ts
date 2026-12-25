@@ -22,7 +22,7 @@ vec3 teal=vec3(.247,.847,.816);vec3 blue=vec3(.353,.635,1.);vec3 vio=vec3(.55,.4
 vec3 c=mix(teal,blue,smoothstep(.2,.8,uv.x+w.y*.4));
 c=mix(c,vio,smoothstep(.55,1.,f+uv.y*.3)*.45);
 float d=distance(uv,m);float spot=exp(-d*d*9.)*.35;
-vec3 col=bg+c*(band*.34+spot*.12);
+vec3 col=bg+c*(band*.2+spot*.07);
 col+=(h(gl_FragCoord.xy+t)-.5)*.018;
 gl_FragColor=vec4(col,1.);}`;
 
